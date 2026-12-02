@@ -1,23 +1,78 @@
 const botoesNavegacao = document.querySelectorAll("nav button");
 const titulo = document.querySelector("main h2");
 const descricao = document.querySelector("main p");
+const botaoSair = document.querySelector("#botao-sair");
 const secaoVisaoGeral = document.querySelector("#secao-visao-geral");
 const mensagemVisaoGeral = document.querySelector("#mensagem-visao-geral");
 const secaoUsuarios = document.querySelector("#secao-usuarios");
+let tokenCsrf;
+
+async function fetch(url, opcoes = {}) {
+    const metodo = (opcoes.method || "GET").toUpperCase();
+    const cabecalhos = new Headers(opcoes.headers || {});
+
+    if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(metodo)) {
+        if (!tokenCsrf) {
+            const respostaCsrf = await window.fetch("/csrf");
+            if (!respostaCsrf.ok) {
+                throw new Error(`Falha ao preparar a requisição (HTTP ${respostaCsrf.status}).`);
+            }
+            tokenCsrf = (await respostaCsrf.json()).token;
+        }
+        cabecalhos.set("X-XSRF-TOKEN", tokenCsrf);
+    }
+
+    const resposta = await window.fetch(url, { ...opcoes, headers: cabecalhos });
+    if (
+        resposta.redirected &&
+        new URL(resposta.url).pathname === "/login.html"
+    ) {
+        window.location.assign("/login.html");
+    }
+    return resposta;
+}
+
+botaoSair.addEventListener("click", async () => {
+    botaoSair.disabled = true;
+    try {
+        const resposta = await fetch("/logout", { method: "POST" });
+        if (!resposta.ok) {
+            throw new Error(`Falha ao encerrar sessão (HTTP ${resposta.status}).`);
+        }
+        window.location.assign("/login.html?logout");
+    } catch (erro) {
+        botaoSair.disabled = false;
+        atualizarMensagemStatus(
+            mensagemVisaoGeral,
+            `Falha ao encerrar sessão: ${erro.message}`
+        );
+    }
+});
 
 const formUsuario = document.querySelector("#form-usuario");
 const listaUsuarios = document.querySelector("#lista-usuarios");
-const botaoMostrarUsuarios = document.querySelector("#botao-mostrar-usuarios");
+const paginacaoUsuarios = document.querySelector("#paginacao-usuarios");
+const paginaAnteriorUsuarios = document.querySelector("#pagina-anterior-usuarios");
+const proximaPaginaUsuarios = document.querySelector("#proxima-pagina-usuarios");
+const paginaAtualUsuarios = document.querySelector("#pagina-atual-usuarios");
 const mensagemForm = document.querySelector("#mensagem-form");
-const LIMITE_USUARIOS_RECOLHIDOS = 3;
+const TAMANHO_PAGINA_USUARIOS = 20;
 let usuariosCadastrados = [];
-let mostrarTodosUsuarios = false;
+let paginaUsuarios = 0;
+let totalPaginasUsuarios = 0;
 let usuariosInativos = [];
-let mostrarTodosUsuariosInativos = false;
 
 const botaoInativos = document.querySelector("#botao-inativos");
 const listaInativos = document.querySelector("#lista-inativos");
-const botaoMostrarInativos = document.querySelector("#botao-mostrar-inativos");
+const paginacaoUsuariosInativos = document.querySelector("#paginacao-usuarios-inativos");
+const paginaAnteriorUsuariosInativos =
+    document.querySelector("#pagina-anterior-usuarios-inativos");
+const proximaPaginaUsuariosInativos =
+    document.querySelector("#proxima-pagina-usuarios-inativos");
+const paginaAtualUsuariosInativos =
+    document.querySelector("#pagina-atual-usuarios-inativos");
+let paginaUsuariosInativos = 0;
+let totalPaginasUsuariosInativos = 0;
 const formEditar = document.querySelector("#form-editar-usuario");
 const campoEditarId = document.querySelector("#editar-id");
 const campoEditarNome = document.querySelector("#editar-nome");
@@ -31,6 +86,23 @@ const listaLivros = document.querySelector("#lista-livros");
 const mensagemLivros = document.querySelector("#mensagem-livros");
 const botaoLivrosInativos = document.querySelector("#botao-livros-inativos");
 const listaLivrosInativos = document.querySelector("#lista-livros-inativos");
+const paginacaoLivros = document.querySelector("#paginacao-livros");
+const paginaAnteriorLivros = document.querySelector("#pagina-anterior-livros");
+const proximaPaginaLivros = document.querySelector("#proxima-pagina-livros");
+const paginaAtualLivros = document.querySelector("#pagina-atual-livros");
+const paginacaoLivrosInativos = document.querySelector("#paginacao-livros-inativos");
+const paginaAnteriorLivrosInativos =
+    document.querySelector("#pagina-anterior-livros-inativos");
+const proximaPaginaLivrosInativos =
+    document.querySelector("#proxima-pagina-livros-inativos");
+const paginaAtualLivrosInativos =
+    document.querySelector("#pagina-atual-livros-inativos");
+const TAMANHO_PAGINA_LIVROS = 20;
+let paginaLivros = 0;
+let totalPaginasLivros = 0;
+let totalLivrosAtivos = 0;
+let paginaLivrosInativos = 0;
+let totalPaginasLivrosInativos = 0;
 
 const secaoEmprestimos = document.querySelector("#secao-emprestimos");
 const formEmprestimo = document.querySelector("#form-emprestimo");
@@ -256,27 +328,54 @@ formUsuario.addEventListener("submit", async (evento) => {
 
 async function carregarUsuarios() {
     listaUsuarios.replaceChildren();
+    paginacaoUsuarios.hidden = true;
+    paginaAnteriorUsuarios.disabled = true;
+    proximaPaginaUsuarios.disabled = true;
 
     try {
-        const resposta = await fetch("/usuarios");
+        const resposta = await fetch(
+            `/usuarios/pagina?ativo=true&page=${paginaUsuarios}&size=${TAMANHO_PAGINA_USUARIOS}`
+        );
 
         if (!resposta.ok) {
             throw new Error(await mensagemDeErroDaResposta(resposta));
         }
 
-        usuariosCadastrados = await resposta.json();
-        if (usuariosCadastrados.length <= LIMITE_USUARIOS_RECOLHIDOS) {
-            mostrarTodosUsuarios = false;
+        const pagina = await resposta.json();
+        if (pagina.totalPages > 0 && paginaUsuarios >= pagina.totalPages) {
+            paginaUsuarios = pagina.totalPages - 1;
+            return carregarUsuarios();
         }
+
+        paginaUsuarios = pagina.totalPages === 0 ? 0 : pagina.number;
+        totalPaginasUsuarios = pagina.totalPages;
+        usuariosCadastrados = pagina.content;
         renderizarUsuarios();
+        atualizarControlesPaginacao(
+            paginacaoUsuarios,
+            paginaAnteriorUsuarios,
+            proximaPaginaUsuarios,
+            paginaAtualUsuarios,
+            pagina,
+            true
+        );
     } catch (erro) {
         mostrarMensagem(`Falha ao carregar usuários: ${erro.message}`);
     }
 }
 
-botaoMostrarUsuarios.addEventListener("click", () => {
-    mostrarTodosUsuarios = !mostrarTodosUsuarios;
-    renderizarUsuarios();
+paginaAnteriorUsuarios.addEventListener("click", async () => {
+    if (paginaUsuarios > 0) {
+        paginaUsuarios--;
+        await carregarUsuarios();
+    }
+});
+
+proximaPaginaUsuarios.addEventListener("click", async () => {
+    if (paginaUsuarios + 1 < totalPaginasUsuarios) {
+        paginaUsuarios++;
+        await carregarUsuarios();
+    }
 });
 
 function renderizarUsuarios() {
@@ -284,15 +383,10 @@ function renderizarUsuarios() {
 
     if (usuariosCadastrados.length === 0) {
         adicionarMensagemListaVazia(listaUsuarios, "Nenhum usuário cadastrado.");
-        botaoMostrarUsuarios.hidden = true;
         return;
     }
 
-    const usuariosVisiveis = mostrarTodosUsuarios
-        ? usuariosCadastrados
-        : usuariosCadastrados.slice(0, LIMITE_USUARIOS_RECOLHIDOS);
-
-    usuariosVisiveis.forEach((usuario) => {
+    usuariosCadastrados.forEach((usuario) => {
         const item = document.createElement("li");
         item.classList.add("usuario-lista-item");
 
@@ -319,19 +413,24 @@ function renderizarUsuarios() {
         item.append(dadosUsuario, acoes);
         listaUsuarios.append(item);
     });
+}
 
-    const temMaisUsuarios = usuariosCadastrados.length > LIMITE_USUARIOS_RECOLHIDOS;
-    if (temMaisUsuarios && !mostrarTodosUsuarios) {
-        const indicador = document.createElement("li");
-        indicador.classList.add("indicador-mais-usuarios");
-        indicador.textContent = "...";
-        listaUsuarios.append(indicador);
+function atualizarControlesPaginacao(
+    controles,
+    botaoAnterior,
+    botaoProxima,
+    indicador,
+    pagina,
+    mostrar
+) {
+    const temRegistros = pagina.totalElements > 0;
+    controles.hidden = !mostrar || !temRegistros;
+    botaoAnterior.disabled = !temRegistros || pagina.first;
+    botaoProxima.disabled = !temRegistros || pagina.last;
+
+    if (temRegistros) {
+        indicador.textContent = `Página ${pagina.number + 1} de ${pagina.totalPages}`;
     }
-
-    botaoMostrarUsuarios.hidden = !temMaisUsuarios;
-    botaoMostrarUsuarios.textContent = mostrarTodosUsuarios
-        ? "Mostrar menos"
-        : "Mostrar todos os usuários";
 }
 
 async function editarUsuario(id) {
@@ -439,32 +538,61 @@ botaoInativos.addEventListener("click", async () => {
 
     if (!listaInativos.hidden) {
         await carregarUsuariosInativos();
+    } else {
+        paginacaoUsuariosInativos.hidden = true;
     }
 });
 
 async function carregarUsuariosInativos() {
     listaInativos.replaceChildren();
+    paginacaoUsuariosInativos.hidden = true;
+    paginaAnteriorUsuariosInativos.disabled = true;
+    proximaPaginaUsuariosInativos.disabled = true;
 
     try {
-        const resposta = await fetch("/usuarios/inativos");
+        const resposta = await fetch(
+            `/usuarios/pagina?ativo=false&page=${paginaUsuariosInativos}&size=${TAMANHO_PAGINA_USUARIOS}`
+        );
 
         if (!resposta.ok) {
             throw new Error(await mensagemDeErroDaResposta(resposta));
         }
 
-        usuariosInativos = await resposta.json();
-        if (usuariosInativos.length <= LIMITE_USUARIOS_RECOLHIDOS) {
-            mostrarTodosUsuariosInativos = false;
+        const pagina = await resposta.json();
+        if (pagina.totalPages > 0 && paginaUsuariosInativos >= pagina.totalPages) {
+            paginaUsuariosInativos = pagina.totalPages - 1;
+            return carregarUsuariosInativos();
         }
+
+        paginaUsuariosInativos = pagina.totalPages === 0 ? 0 : pagina.number;
+        totalPaginasUsuariosInativos = pagina.totalPages;
+        usuariosInativos = pagina.content;
         renderizarUsuariosInativos();
+        atualizarControlesPaginacao(
+            paginacaoUsuariosInativos,
+            paginaAnteriorUsuariosInativos,
+            proximaPaginaUsuariosInativos,
+            paginaAtualUsuariosInativos,
+            pagina,
+            !listaInativos.hidden
+        );
     } catch (erro) {
         mostrarMensagem(`Falha ao carregar usuários inativos: ${erro.message}`);
     }
 }
 
-botaoMostrarInativos.addEventListener("click", () => {
-    mostrarTodosUsuariosInativos = !mostrarTodosUsuariosInativos;
-    renderizarUsuariosInativos();
+paginaAnteriorUsuariosInativos.addEventListener("click", async () => {
+    if (paginaUsuariosInativos > 0) {
+        paginaUsuariosInativos--;
+        await carregarUsuariosInativos();
+    }
+});
+
+proximaPaginaUsuariosInativos.addEventListener("click", async () => {
+    if (paginaUsuariosInativos + 1 < totalPaginasUsuariosInativos) {
+        paginaUsuariosInativos++;
+        await carregarUsuariosInativos();
+    }
 });
 
 function renderizarUsuariosInativos() {
@@ -472,15 +600,10 @@ function renderizarUsuariosInativos() {
 
     if (usuariosInativos.length === 0) {
         adicionarMensagemListaVazia(listaInativos, "Nenhum usuário inativo.");
-        botaoMostrarInativos.hidden = true;
         return;
     }
 
-    const usuariosVisiveis = mostrarTodosUsuariosInativos
-        ? usuariosInativos
-        : usuariosInativos.slice(0, LIMITE_USUARIOS_RECOLHIDOS);
-
-    usuariosVisiveis.forEach((usuario) => {
+    usuariosInativos.forEach((usuario) => {
         const item = document.createElement("li");
         item.classList.add("usuario-lista-item");
 
@@ -501,20 +624,6 @@ function renderizarUsuariosInativos() {
         item.append(dadosUsuario, acoes);
         listaInativos.append(item);
     });
-
-    const temMaisUsuarios =
-        usuariosInativos.length > LIMITE_USUARIOS_RECOLHIDOS;
-    if (temMaisUsuarios && !mostrarTodosUsuariosInativos) {
-        const indicador = document.createElement("li");
-        indicador.classList.add("indicador-mais-usuarios");
-        indicador.textContent = "...";
-        listaInativos.append(indicador);
-    }
-
-    botaoMostrarInativos.hidden = !temMaisUsuarios;
-    botaoMostrarInativos.textContent = mostrarTodosUsuariosInativos
-        ? "Mostrar menos"
-        : "Mostrar todos os usuários inativos";
 }
 
 async function reativarUsuario(usuario) {
@@ -559,6 +668,7 @@ formLivro.addEventListener("submit", async (evento) => {
         }
 
         formLivro.reset();
+        paginaLivros = Math.floor(totalLivrosAtivos / TAMANHO_PAGINA_LIVROS);
         await carregarLivros();
         mostrarMensagemLivros("Livro cadastrado com sucesso.");
     } catch (erro) {
@@ -568,15 +678,29 @@ formLivro.addEventListener("submit", async (evento) => {
 
 async function carregarLivros() {
     listaLivros.replaceChildren();
+    paginacaoLivros.hidden = true;
+    paginaAnteriorLivros.disabled = true;
+    proximaPaginaLivros.disabled = true;
 
     try {
-        const resposta = await fetch("/livros");
+        const resposta = await fetch(
+            `/livros/pagina?ativo=true&page=${paginaLivros}&size=${TAMANHO_PAGINA_LIVROS}`
+        );
 
         if (!resposta.ok) {
             throw new Error(await mensagemDeErroDaResposta(resposta));
         }
 
-        const livros = await resposta.json();
+        const pagina = await resposta.json();
+        if (pagina.totalPages > 0 && paginaLivros >= pagina.totalPages) {
+            paginaLivros = pagina.totalPages - 1;
+            return carregarLivros();
+        }
+
+        paginaLivros = pagina.totalPages === 0 ? 0 : pagina.number;
+        totalPaginasLivros = pagina.totalPages;
+        totalLivrosAtivos = pagina.totalElements;
+        const livros = pagina.content;
         listaLivros.hidden = false;
 
         if (livros.length === 0) {
@@ -652,12 +776,34 @@ async function carregarLivros() {
             );
             listaLivros.append(item);
         });
+        atualizarControlesPaginacao(
+            paginacaoLivros,
+            paginaAnteriorLivros,
+            proximaPaginaLivros,
+            paginaAtualLivros,
+            pagina,
+            true
+        );
         return true;
     } catch (erro) {
         mostrarMensagemLivros(`Falha ao carregar livros: ${erro.message}`);
         return false;
     }
 }
+
+paginaAnteriorLivros.addEventListener("click", async () => {
+    if (paginaLivros > 0) {
+        paginaLivros--;
+        await carregarLivros();
+    }
+});
+
+proximaPaginaLivros.addEventListener("click", async () => {
+    if (paginaLivros + 1 < totalPaginasLivros) {
+        paginaLivros++;
+        await carregarLivros();
+    }
+});
 
 botaoLivrosInativos.addEventListener("click", async () => {
     listaLivrosInativos.hidden = !listaLivrosInativos.hidden;
@@ -667,19 +813,34 @@ botaoLivrosInativos.addEventListener("click", async () => {
 
     if (!listaLivrosInativos.hidden) {
         await carregarLivrosInativos();
+    } else {
+        paginacaoLivrosInativos.hidden = true;
     }
 });
 
 async function carregarLivrosInativos() {
     listaLivrosInativos.replaceChildren();
+    paginacaoLivrosInativos.hidden = true;
+    paginaAnteriorLivrosInativos.disabled = true;
+    proximaPaginaLivrosInativos.disabled = true;
 
     try {
-        const resposta = await fetch("/livros/inativos");
+        const resposta = await fetch(
+            `/livros/pagina?ativo=false&page=${paginaLivrosInativos}&size=${TAMANHO_PAGINA_LIVROS}`
+        );
         if (!resposta.ok) {
             throw new Error(await mensagemDeErroDaResposta(resposta));
         }
 
-        const livros = await resposta.json();
+        const pagina = await resposta.json();
+        if (pagina.totalPages > 0 && paginaLivrosInativos >= pagina.totalPages) {
+            paginaLivrosInativos = pagina.totalPages - 1;
+            return carregarLivrosInativos();
+        }
+
+        paginaLivrosInativos = pagina.totalPages === 0 ? 0 : pagina.number;
+        totalPaginasLivrosInativos = pagina.totalPages;
+        const livros = pagina.content;
         if (livros.length === 0) {
             adicionarMensagemListaVazia(listaLivrosInativos, "Nenhum livro inativo.");
             return true;
@@ -698,12 +859,34 @@ async function carregarLivrosInativos() {
             item.append(botaoReativar);
             listaLivrosInativos.append(item);
         });
+        atualizarControlesPaginacao(
+            paginacaoLivrosInativos,
+            paginaAnteriorLivrosInativos,
+            proximaPaginaLivrosInativos,
+            paginaAtualLivrosInativos,
+            pagina,
+            !listaLivrosInativos.hidden
+        );
         return true;
     } catch (erro) {
         mostrarMensagemLivros(`Falha ao carregar livros inativos: ${erro.message}`);
         return false;
     }
 }
+
+paginaAnteriorLivrosInativos.addEventListener("click", async () => {
+    if (paginaLivrosInativos > 0) {
+        paginaLivrosInativos--;
+        await carregarLivrosInativos();
+    }
+});
+
+proximaPaginaLivrosInativos.addEventListener("click", async () => {
+    if (paginaLivrosInativos + 1 < totalPaginasLivrosInativos) {
+        paginaLivrosInativos++;
+        await carregarLivrosInativos();
+    }
+});
 
 async function alterarSituacaoLivro(livro, ativar) {
     const acao = ativar ? "reativar" : "desativar";
@@ -1165,7 +1348,9 @@ botaoExecutarConfirmacaoEmprestimo.addEventListener("click", async () => {
     botaoExecutarConfirmacaoEmprestimo.disabled = true;
     dialogoConfirmacaoEmprestimo.close();
 
-    if (acao.tipo === "devolucao") {
+    if (acao.tipo === "devolucao-atrasado") {
+        await devolverEmprestimoAtrasado(acao.emprestimo);
+    } else if (acao.tipo === "devolucao") {
         await devolverEmprestimo(acao.emprestimoId);
     } else {
         await renovarEmprestimo(acao.emprestimoId);
@@ -1419,7 +1604,7 @@ async function carregarEmprestimosAtrasados(numeroPagina = 0) {
             botaoDevolver.type = "button";
             botaoDevolver.textContent = "Registrar devolução";
             botaoDevolver.addEventListener("click", () => {
-                devolverEmprestimoAtrasado(emprestimo);
+                abrirConfirmacaoDevolucaoAtrasado(emprestimo);
             });
             item.append(etiquetaAtraso, " ", botaoDevolver);
             listaEmprestimosAtrasados.append(item);
@@ -1433,14 +1618,25 @@ async function carregarEmprestimosAtrasados(numeroPagina = 0) {
     }
 }
 
-async function devolverEmprestimoAtrasado(emprestimo) {
-    if (!window.confirm(
-        `Registrar a devolução do empréstimo ${emprestimo.id} ` +
-        `de ${emprestimo.usuario.nome}?`
-    )) {
-        return;
-    }
+function abrirConfirmacaoDevolucaoAtrasado(emprestimo) {
+    acaoEmprestimoPendente = {
+        tipo: "devolucao-atrasado",
+        emprestimo
+    };
 
+    tituloConfirmacaoEmprestimo.textContent = "Registrar devolução";
+    descricaoConfirmacaoEmprestimo.textContent =
+        `O empréstimo ${emprestimo.id} de ${emprestimo.usuario.nome} — ` +
+        `${emprestimo.exemplar.livro.nome}, patrimônio ` +
+        `${emprestimo.exemplar.codigoPatrimonio} — está atrasado há ` +
+        `${emprestimo.diasDeAtraso} dia(s). Deseja confirmar a devolução?`;
+    iconeConfirmacaoEmprestimo.textContent = "↓";
+    iconeConfirmacaoEmprestimo.classList.add("perigo");
+    botaoExecutarConfirmacaoEmprestimo.textContent = "Confirmar devolução";
+    dialogoConfirmacaoEmprestimo.showModal();
+}
+
+async function devolverEmprestimoAtrasado(emprestimo) {
     mensagemMultas.hidden = true;
 
     try {

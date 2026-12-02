@@ -7,7 +7,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,6 +27,18 @@ class UsuarioServiceTest {
 
     @InjectMocks
     private UsuarioService usuarioService;
+
+    @Test
+    void deveDelegarConsultaPaginadaAoRepositorio() {
+        Pageable pageable = PageRequest.of(1, 10, Sort.by(Sort.Direction.ASC, "id"));
+        Page<Usuario> pagina = new PageImpl<>(List.of(), pageable, 10);
+        when(usuarioRepository.findByAtivo(false, pageable)).thenReturn(pagina);
+
+        Page<Usuario> resultado = usuarioService.listarPaginado(false, pageable);
+
+        assertSame(pagina, resultado);
+        verify(usuarioRepository).findByAtivo(false, pageable);
+    }
 
     @Test
     void deveFalharAoAtualizarQuandoCpfPertencerAOutroUsuario() {

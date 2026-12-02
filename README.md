@@ -9,17 +9,37 @@ API REST simples para cadastrar usuários e livros e controlar empréstimos, dev
 
 ## Como executar
 
-Na pasta do projeto, execute:
+Na pasta do projeto, configure as credenciais administrativas e execute:
 
 ```bash
-./mvnw spring-boot:run
+APP_USERNAME=admin APP_PASSWORD='substitua-por-uma-senha-forte' ./mvnw spring-boot:run
 ```
 
-No Windows, use `mvnw.cmd spring-boot:run`. A API inicia, por padrão, em `http://localhost:8080`.
+No PowerShell, configure as credenciais e inicie com:
+
+```powershell
+$env:APP_USERNAME = "admin"
+$env:APP_PASSWORD = "substitua-por-uma-senha-forte"
+.\mvnw.cmd spring-boot:run
+```
+
+A API inicia, por padrão, em `http://localhost:8080`.
 
 ## Interface web
 
 Ao iniciar a aplicação, a interface estática fica disponível em `http://localhost:8080/`.
+O painel exige autenticação administrativa por sessão. Defina `APP_USERNAME` e
+`APP_PASSWORD` no ambiente antes de iniciar; não há credenciais padrão. A senha
+deve ter entre 14 e 128 caracteres e é codificada com BCrypt em memória, sem ser
+salva no banco. A aplicação não inicia se as credenciais estiverem ausentes ou
+a senha não cumprir esse tamanho. Use uma senha única e não compartilhe-a. Use o botão **Sair**
+para invalidar a sessão. O formulário de acesso fica em `/login.html`.
+
+As requisições de escrita também exigem proteção CSRF. A interface obtém o token
+automaticamente e o envia em cada operação que altera dados.
+Em produção, publique somente atrás de HTTPS e defina
+`SESSION_COOKIE_SECURE=true`; a configuração local mantém esse atributo desligado
+para permitir desenvolvimento em `localhost` sem TLS.
 O endpoint `GET /biblioteca/resumo` fornece contagens de usuários e livros ativos,
 empréstimos ativos e empréstimos atrasados. O painel inicial usa esse resumo,
 com atalhos para os fluxos de empréstimos, acervo e multas. A interface também apresenta
@@ -51,6 +71,7 @@ incluir também os testes PostgreSQL e falha caso esses testes sejam ignorados.
 - **Livros** são cadastrados pelo nome e podem ter vários exemplares. Um livro está disponível quando possui ao menos um exemplar ativo que não está emprestado.
 - **Empréstimos** relacionam um exemplar a um usuário e guardam as datas do empréstimo, da devolução prevista e da devolução efetiva.
 - Ao emprestar, o sistema verifica se o exemplar, o livro e o usuário estão ativos e impede um novo empréstimo do mesmo exemplar enquanto ele já estiver emprestado.
+- Um livro não pode ser desativado enquanto possuir empréstimos ativos; primeiro é necessário registrar a devolução.
 - O prazo padrão é de **7 dias**. Depois do prazo, a multa calculada é de **R$ 2,00 por dia de atraso**.
 - A devolução é feita pelo ID do empréstimo. Empréstimos têm situação (`ATIVO`, `DEVOLVIDO` ou `RENOVADO`); apenas os ativos podem ser devolvidos ou renovados.
 - A renovação deve ser feita no dia previsto para a devolução. Ela encerra o empréstimo atual e cria um novo empréstimo com prazo de 7 dias.

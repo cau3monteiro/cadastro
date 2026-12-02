@@ -99,6 +99,11 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
             """)
     boolean existsByLivroId(@Param("livroId") Long livroId);
 
+    boolean existsByExemplarLivroIdAndSituacao(
+            Long livroId,
+            SituacaoEmprestimo situacao
+    );
+
     @Query("""
             select e
             from Emprestimo e

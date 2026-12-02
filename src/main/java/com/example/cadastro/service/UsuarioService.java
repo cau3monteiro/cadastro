@@ -2,6 +2,8 @@ package com.example.cadastro.service;
 
 import com.example.cadastro.entities.Usuario;
 import com.example.cadastro.repository.UsuarioRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +28,11 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public List<Usuario> listarInativos() {
         return usuarioRepository.findByAtivoFalse();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Usuario> listarPaginado(boolean ativo, Pageable pageable) {
+        return usuarioRepository.findByAtivo(ativo, pageable);
     }
 
     @Transactional
@@ -62,7 +69,7 @@ public class UsuarioService {
 
     @Transactional
     public boolean desativar(Long id) {
-        Usuario usuario = usuarioRepository.findById(id)
+        Usuario usuario = usuarioRepository.buscarPorIdComBloqueio(id)
                 .orElse(null);
 
         if (usuario == null) {
@@ -76,7 +83,7 @@ public class UsuarioService {
 
     @Transactional
     public boolean ativar(Long id) {
-        Usuario usuario = usuarioRepository.findById(id)
+        Usuario usuario = usuarioRepository.buscarPorIdComBloqueio(id)
                 .orElse(null);
 
         if (usuario == null) {

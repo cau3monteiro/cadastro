@@ -52,6 +52,9 @@ class EmprestimoConcorrenciaTest {
     private EmprestimoService emprestimoService;
 
     @Autowired
+    private LivrosService livrosService;
+
+    @Autowired
     private ExemplarService exemplarService;
 
     @Autowired
@@ -181,6 +184,49 @@ class EmprestimoConcorrenciaTest {
     }
 
     @Test
+    void deveSerializarEmprestimoEDesativacaoDoLivroConcorrentes() throws Exception {
+        String sufixo = UUID.randomUUID().toString();
+        Usuario usuario = criarUsuario("emprestimo-livro-" + sufixo);
+
+        LivrosModel livro = new LivrosModel();
+        livro.setNome("Livro para disputa de estado " + sufixo);
+        livro = livrosRepository.save(livro);
+
+        Exemplar exemplar = new Exemplar();
+        exemplar.setLivro(livro);
+        exemplar.setCodigoPatrimonio("EMPRESTIMO-LIVRO-" + sufixo);
+        exemplar = exemplarRepository.save(exemplar);
+
+        Long livroId = livro.getId();
+        Long exemplarId = exemplar.getId();
+        CountDownLatch inicio = new CountDownLatch(1);
+
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+            Future<Boolean> emprestimo = executor.submit(
+                    tentarEmprestar(inicio, exemplarId, usuario.getId())
+            );
+            Future<Boolean> desativacao = executor.submit(
+                    tentarDesativarLivro(inicio, livroId)
+            );
+            inicio.countDown();
+
+            boolean emprestimoCriado = emprestimo.get();
+            boolean desativacaoAceita = desativacao.get();
+            assertEquals(1, (emprestimoCriado ? 1 : 0) + (desativacaoAceita ? 1 : 0));
+
+            LivrosModel livroFinal = livrosRepository.findById(livroId)
+                    .orElseThrow();
+            long emprestimosAtivos = emprestimoRepository
+                    .existsByExemplarLivroIdAndSituacao(livroId, SituacaoEmprestimo.ATIVO)
+                    ? 1L
+                    : 0L;
+
+            assertEquals(emprestimoCriado, livroFinal.isAtivo());
+            assertEquals(emprestimoCriado ? 1L : 0L, emprestimosAtivos);
+        }
+    }
+
+    @Test
     void devePermitirApenasUmaRenovacaoConcorrenteDoMesmoEmprestimo() throws Exception {
         String sufixo = UUID.randomUUID().toString();
         Usuario usuario = criarUsuario("renovacao-" + sufixo);
@@ -300,6 +346,17 @@ class EmprestimoConcorrenciaTest {
             try {
                 return exemplarService.desativar(livroId, exemplarId);
             } catch (IllegalStateException exemplarEmprestado) {
+                return false;
+            }
+        };
+    }
+
+    private Callable<Boolean> tentarDesativarLivro(CountDownLatch inicio, Long livroId) {
+        return () -> {
+            inicio.await();
+            try {
+                return livrosService.desativar(livroId);
+            } catch (IllegalStateException livroEmprestado) {
                 return false;
             }
         };

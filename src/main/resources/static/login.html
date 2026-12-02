@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acesso · Biblioteca</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="pagina-login">
+    <main class="cartao-login">
+        <span class="marca-contexto">Gestão da biblioteca</span>
+        <h1>Entrar no painel</h1>
+        <p>Acesse com as credenciais administrativas configuradas para esta aplicação.</p>
+        <p id="mensagem-login" class="mensagem-login" role="alert" hidden>
+            Usuário ou senha incorretos. Tente novamente.
+        </p>
+        <form action="/login" method="post">
+            <label for="username">Usuário</label>
+            <input id="username" name="username" type="text"
+                   autocomplete="username" required autofocus>
+
+            <label for="password">Senha</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="current-password" required>
+
+            <input id="csrf-token" type="hidden" name="_csrf">
+            <button type="submit">Entrar</button>
+        </form>
+        <p id="estado-csrf" class="estado-csrf" role="status" hidden></p>
+    </main>
+    <script src="/js/login.js" defer></script>
+</body>
+</html>

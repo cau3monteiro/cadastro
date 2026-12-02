@@ -1,8 +1,11 @@
 package com.example.cadastro.controller;
 
+import com.example.cadastro.dto.PaginaLivrosResposta;
 import com.example.cadastro.entities.LivrosModel;
 import com.example.cadastro.service.LivrosService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +34,24 @@ public class LivrosController {
     @GetMapping("/inativos")
     public List<LivrosModel> listarInativos() {
         return livrosService.listarInativos();
+    }
+
+    @GetMapping("/pagina")
+    public PaginaLivrosResposta listarPaginado(
+            @RequestParam boolean ativo,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "A página deve ser não negativa e o tamanho deve estar entre 1 e 100"
+            );
+        }
+
+        return PaginaLivrosResposta.de(livrosService.listarPaginado(
+                ativo,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"))
+        ));
     }
 
     @PostMapping

@@ -6,13 +6,21 @@ import com.example.cadastro.service.UsuarioService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -23,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(UsuarioController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class UsuarioControllerTest {
 
     @Autowired
@@ -155,5 +164,114 @@ class UsuarioControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Ana Silva"))
                 .andExpect(jsonPath("$.cpf").doesNotExist());
+    }
+
+    @Test
+    void deveRetornarPaginaDeUsuariosSemCpfEComMetadados() throws Exception {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setNome("Ana Silva");
+        usuario.setEmail("ana@example.com");
+        usuario.setCpf("12345678900");
+
+        Pageable pageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id"));
+        when(usuarioService.listarPaginado(eq(true), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(usuario), pageable, 41));
+
+        mockMvc.perform(get("/usuarios/pagina")
+                        .param("ativo", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].nome").value("Ana Silva"))
+                .andExpect(jsonPath("$.content[0].email").value("ana@example.com"))
+                .andExpect(jsonPath("$.content[0].cpf").doesNotExist())
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(41))
+                .andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(false));
+
+        verify(usuarioService).listarPaginado(eq(true), argThat(argumento ->
+                argumento.getPageNumber() == 0
+                        && argumento.getPageSize() == 20
+                        && Sort.by(Sort.Direction.ASC, "id").equals(argumento.getSort())
+        ));
+    }
+
+    @Test
+    void deveFiltrarUsuariosInativosNaConsultaPaginada() throws Exception {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id"));
+        when(usuarioService.listarPaginado(eq(false), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(), pageable, 0));
+
+        mockMvc.perform(get("/usuarios/pagina")
+                        .param("ativo", "false"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isEmpty())
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
+
+        verify(usuarioService).listarPaginado(eq(false), any(Pageable.class));
+    }
+
+    @Test
+    void deveAceitarTamanhoMaximoEIndicarUltimaPagina() throws Exception {
+        Usuario usuario = new Usuario();
+        usuario.setId(201L);
+        usuario.setNome("Ana Silva");
+        usuario.setEmail("ana@example.com");
+
+        Pageable pageable = PageRequest.of(2, 100, Sort.by(Sort.Direction.ASC, "id"));
+        when(usuarioService.listarPaginado(eq(false), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(usuario), pageable, 201));
+
+        mockMvc.perform(get("/usuarios/pagina")
+                        .param("ativo", "false")
+                        .param("page", "2")
+                        .param("size", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.number").value(2))
+                .andExpect(jsonPath("$.size").value(100))
+                .andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.first").value(false))
+                .andExpect(jsonPath("$.last").value(true));
+
+        verify(usuarioService).listarPaginado(eq(false), argThat(argumento ->
+                argumento.getPageNumber() == 2
+                        && argumento.getPageSize() == 100
+                        && Sort.by(Sort.Direction.ASC, "id").equals(argumento.getSort())
+        ));
+    }
+
+    @Test
+    void deveRetornar400QuandoNumeroDaPaginaForNegativo() throws Exception {
+        mockMvc.perform(get("/usuarios/pagina")
+                        .param("ativo", "true")
+                        .param("page", "-1"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(usuarioService);
+    }
+
+    @Test
+    void deveRetornar400QuandoTamanhoDaPaginaForZero() throws Exception {
+        mockMvc.perform(get("/usuarios/pagina")
+                        .param("ativo", "true")
+                        .param("size", "0"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(usuarioService);
+    }
+
+    @Test
+    void deveRetornar400QuandoTamanhoDaPaginaExceder100() throws Exception {
+        mockMvc.perform(get("/usuarios/pagina")
+                        .param("ativo", "true")
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(usuarioService);
     }
 }

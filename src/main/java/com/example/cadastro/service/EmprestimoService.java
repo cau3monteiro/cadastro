@@ -6,6 +6,7 @@ import com.example.cadastro.entities.SituacaoEmprestimo;
 import com.example.cadastro.entities.Usuario;
 import com.example.cadastro.repository.EmprestimoRepository;
 import com.example.cadastro.repository.ExemplarRepository;
+import com.example.cadastro.repository.LivrosRepository;
 import com.example.cadastro.repository.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
@@ -22,15 +23,18 @@ public class EmprestimoService {
 
     private final EmprestimoRepository emprestimoRepository;
     private final ExemplarRepository exemplarRepository;
+    private final LivrosRepository livrosRepository;
     private final UsuarioRepository usuarioRepository;
 
     public EmprestimoService(
             EmprestimoRepository emprestimoRepository,
             ExemplarRepository exemplarRepository,
+            LivrosRepository livrosRepository,
             UsuarioRepository usuarioRepository
     ) {
         this.emprestimoRepository = emprestimoRepository;
         this.exemplarRepository = exemplarRepository;
+        this.livrosRepository = livrosRepository;
         this.usuarioRepository = usuarioRepository;
     }
 
@@ -140,7 +144,10 @@ public class EmprestimoService {
         Exemplar exemplar = exemplarRepository.buscarPorIdComBloqueio(exemplarId)
                 .orElseThrow(() -> new EntityNotFoundException("Exemplar não encontrado"));
 
-        if (!exemplar.isAtivo() || !exemplar.getLivro().isAtivo()) {
+        var livro = livrosRepository.buscarPorIdComBloqueio(exemplar.getLivro().getId())
+                .orElseThrow(() -> new EntityNotFoundException("Livro não encontrado"));
+
+        if (!exemplar.isAtivo() || !livro.isAtivo()) {
             throw new IllegalStateException("O exemplar ou o título está inativo");
         }
 
@@ -149,7 +156,7 @@ public class EmprestimoService {
             throw new IllegalStateException("Este exemplar já está emprestado");
         }
 
-        Usuario usuario = usuarioRepository.findById(usuarioId)
+        Usuario usuario = usuarioRepository.buscarPorIdComBloqueio(usuarioId)
                 .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
 
         if (!usuario.isAtivo()) {

@@ -2,6 +2,7 @@ package com.example.cadastro.controller;
 
 import com.example.cadastro.dto.ResumoMultasUsuario;
 import com.example.cadastro.dto.PaginaPagamentosResposta;
+import com.example.cadastro.dto.PaginaUsuariosResposta;
 import com.example.cadastro.entities.PagamentoMulta;
 import com.example.cadastro.entities.Usuario;
 import com.example.cadastro.service.PagamentoMultaService;
@@ -34,6 +35,24 @@ public class UsuarioController {
     @GetMapping("/inativos")
     public List<Usuario> listarInativos() {
         return usuarioService.listarInativos();
+    }
+
+    @GetMapping("/pagina")
+    public PaginaUsuariosResposta listarPaginado(
+            @RequestParam boolean ativo,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "A página deve ser não negativa e o tamanho deve estar entre 1 e 100"
+            );
+        }
+
+        return PaginaUsuariosResposta.de(usuarioService.listarPaginado(
+                ativo,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"))
+        ));
     }
 
     @GetMapping("/{id}")

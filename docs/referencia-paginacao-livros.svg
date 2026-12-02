@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1480" viewBox="0 0 1440 1480" role="img" aria-labelledby="titulo descricao">
+    <title id="titulo">Referência visual do catálogo de livros paginado</title>
+    <desc id="descricao">Mockup do catálogo administrativo de livros com listas separadas de ativos e inativos, controles de paginação e fluxo de consulta no servidor. O seletor de empréstimos mantém a consulta completa de exemplares disponíveis.</desc>
+    <defs>
+        <linearGradient id="cabecalho" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#123f35" />
+            <stop offset="1" stop-color="#1e6852" />
+        </linearGradient>
+        <filter id="sombra" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1b392f" flood-opacity="0.10" />
+        </filter>
+        <marker id="seta" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#3b8067" />
+        </marker>
+    </defs>
+
+    <rect width="1440" height="1320" fill="#f1f5f2" />
+
+    <rect width="1440" height="180" fill="url(#cabecalho)" />
+    <circle cx="1310" cy="-50" r="200" fill="#ffffff" opacity="0.045" />
+    <circle cx="1390" cy="185" r="145" fill="#ffffff" opacity="0.035" />
+    <rect x="72" y="48" width="54" height="54" rx="16" fill="#d4eee1" />
+    <path d="M86 63h13c5 0 9 4 9 9v20c-3-3-6-4-10-4H86z" fill="none" stroke="#176044" stroke-width="3" stroke-linejoin="round" />
+    <path d="M109 72c0-5 4-9 9-9h2v25h-4c-3 0-5 1-7 4z" fill="none" stroke="#176044" stroke-width="3" stroke-linejoin="round" />
+    <text x="154" y="70" fill="#b9dfce" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="1.5">GESTÃO DA BIBLIOTECA</text>
+    <text x="154" y="111" fill="#ffffff" font-family="Arial, sans-serif" font-size="32" font-weight="700">Biblioteca · Cadastro e empréstimos</text>
+    <text x="154" y="141" fill="#d6e8df" font-family="Arial, sans-serif" font-size="17">Acervo, leitores e circulação em um só lugar.</text>
+
+    <rect x="72" y="198" width="1296" height="66" rx="14" fill="#ffffff" filter="url(#sombra)" />
+    <g font-family="Arial, sans-serif" font-size="16" font-weight="700">
+        <text x="105" y="238" fill="#61736b">Visão geral</text>
+        <text x="270" y="238" fill="#61736b">Usuários</text>
+        <rect x="397" y="207" width="216" height="48" rx="10" fill="#e6f3ec" />
+        <text x="421" y="238" fill="#176044">Livros e exemplares</text>
+        <text x="650" y="238" fill="#61736b">Empréstimos</text>
+        <text x="820" y="238" fill="#61736b">Multas e pagamentos</text>
+    </g>
+
+    <text x="86" y="319" fill="#183b30" font-family="Arial, sans-serif" font-size="28" font-weight="700">Livros e exemplares</text>
+    <text x="86" y="350" fill="#66766f" font-family="Arial, sans-serif" font-size="16">Cadastre títulos e gerencie os exemplares do acervo.</text>
+
+    <rect x="72" y="378" width="1296" height="622" rx="18" fill="#ffffff" filter="url(#sombra)" />
+    <text x="112" y="426" fill="#214638" font-family="Arial, sans-serif" font-size="20" font-weight="700">Cadastrar livro</text>
+    <text x="112" y="465" fill="#384c43" font-family="Arial, sans-serif" font-size="15" font-weight="700">Nome do livro</text>
+    <rect x="112" y="480" width="710" height="50" rx="9" fill="#ffffff" stroke="#cfdcd5" stroke-width="1.5" />
+    <text x="130" y="512" fill="#9aa8a1" font-family="Arial, sans-serif" font-size="15">Digite o título</text>
+    <rect x="842" y="480" width="202" height="50" rx="9" fill="#176044" />
+    <text x="877" y="512" fill="#ffffff" font-family="Arial, sans-serif" font-size="15" font-weight="700">Cadastrar livro</text>
+
+    <line x1="112" y1="565" x2="1328" y2="565" stroke="#e8eeea" stroke-width="1.5" />
+    <text x="112" y="610" fill="#214638" font-family="Arial, sans-serif" font-size="21" font-weight="700">Livros cadastrados</text>
+    <text x="112" y="638" fill="#75847d" font-family="Arial, sans-serif" font-size="14">A lista carrega até 20 livros por página.</text>
+
+    <g font-family="Arial, sans-serif">
+        <rect x="112" y="658" width="1216" height="86" rx="12" fill="#fbfcfb" stroke="#e1e9e4" />
+        <text x="136" y="693" fill="#273e33" font-size="17" font-weight="700">12 — O Hobbit</text>
+        <text x="136" y="720" fill="#77867f" font-size="13">Gerencie o título e seus exemplares</text>
+        <rect x="1012" y="674" width="136" height="38" rx="8" fill="#ffffff" stroke="#b9c9c0" />
+        <text x="1034" y="698" fill="#315b48" font-size="13" font-weight="700">Ver exemplares</text>
+        <rect x="1162" y="674" width="142" height="38" rx="8" fill="#fff2ed" stroke="#e9c2b5" />
+        <text x="1182" y="698" fill="#9b4935" font-size="13" font-weight="700">Desativar livro</text>
+
+        <rect x="112" y="758" width="1216" height="86" rx="12" fill="#fbfcfb" stroke="#e1e9e4" />
+        <text x="136" y="793" fill="#273e33" font-size="17" font-weight="700">18 — A biblioteca da meia-noite</text>
+        <text x="136" y="820" fill="#77867f" font-size="13">Gerencie o título e seus exemplares</text>
+        <rect x="1012" y="774" width="136" height="38" rx="8" fill="#ffffff" stroke="#b9c9c0" />
+        <text x="1034" y="798" fill="#315b48" font-size="13" font-weight="700">Ver exemplares</text>
+        <rect x="1162" y="774" width="142" height="38" rx="8" fill="#fff2ed" stroke="#e9c2b5" />
+        <text x="1182" y="798" fill="#9b4935" font-size="13" font-weight="700">Desativar livro</text>
+    </g>
+
+    <rect x="112" y="861" width="1216" height="66" rx="10" fill="#f7faf8" stroke="#e2ebe5" />
+    <rect x="132" y="875" width="126" height="38" rx="8" fill="#eef2ef" stroke="#d8e1db" />
+    <text x="159" y="899" fill="#9aa69f" font-family="Arial, sans-serif" font-size="14" font-weight="700">Anterior</text>
+    <text x="680" y="901" fill="#52685d" font-family="Arial, sans-serif" font-size="15" font-weight="700">Página 1 de 3</text>
+    <rect x="1182" y="875" width="126" height="38" rx="8" fill="#176044" />
+    <text x="1210" y="899" fill="#ffffff" font-family="Arial, sans-serif" font-size="14" font-weight="700">Próxima</text>
+
+    <text x="112" y="969" fill="#214638" font-family="Arial, sans-serif" font-size="18" font-weight="700">Livros inativos</text>
+    <rect x="1115" y="944" width="213" height="42" rx="9" fill="#ffffff" stroke="#b9c9c0" />
+    <text x="1144" y="970" fill="#315b48" font-family="Arial, sans-serif" font-size="14" font-weight="700">Ver livros inativos</text>
+
+    <rect x="72" y="1018" width="1296" height="174" rx="16" fill="#ffffff" stroke="#dce7e0" />
+    <text x="104" y="1053" fill="#214638" font-family="Arial, sans-serif" font-size="18" font-weight="700">Estado expandido: livros inativos</text>
+    <rect x="104" y="1066" width="1232" height="48" rx="9" fill="#fbfcfb" stroke="#e1e9e4" />
+    <text x="124" y="1096" fill="#273e33" font-family="Arial, sans-serif" font-size="14" font-weight="700">5 — O nome do vento</text>
+    <rect x="1173" y="1073" width="144" height="34" rx="7" fill="#ffffff" stroke="#b9c9c0" />
+    <text x="1194" y="1095" fill="#315b48" font-family="Arial, sans-serif" font-size="13" font-weight="700">Reativar livro</text>
+    <rect x="104" y="1124" width="1232" height="48" rx="9" fill="#f7faf8" stroke="#e2ebe5" />
+    <rect x="118" y="1131" width="106" height="34" rx="7" fill="#eef2ef" stroke="#d8e1db" />
+    <text x="140" y="1153" fill="#9aa69f" font-family="Arial, sans-serif" font-size="13" font-weight="700">Anterior</text>
+    <text x="680" y="1153" fill="#52685d" font-family="Arial, sans-serif" font-size="14" font-weight="700">Página 1 de 2</text>
+    <rect x="1216" y="1131" width="106" height="34" rx="7" fill="#176044" />
+    <text x="1237" y="1153" fill="#ffffff" font-family="Arial, sans-serif" font-size="13" font-weight="700">Próxima</text>
+
+    <text x="86" y="1234" fill="#183b30" font-family="Arial, sans-serif" font-size="22" font-weight="700">Como a navegação funciona</text>
+    <g font-family="Arial, sans-serif">
+        <rect x="72" y="1260" width="396" height="142" rx="16" fill="#ffffff" stroke="#dce7e0" />
+        <circle cx="111" cy="1300" r="20" fill="#e4f2e9" />
+        <text x="105" y="1306" fill="#176044" font-size="16" font-weight="700">1</text>
+        <text x="145" y="1306" fill="#244638" font-size="16" font-weight="700">Abrir o catálogo</text>
+        <text x="103" y="1343" fill="#61736b" font-size="14">A tela solicita a primeira página</text>
+        <text x="103" y="1367" fill="#176044" font-size="13" font-weight="700">/livros/pagina?ativo=true&amp;page=0&amp;size=20</text>
+
+        <line x1="477" y1="1331" x2="507" y2="1331" stroke="#3b8067" stroke-width="2" marker-end="url(#seta)" />
+
+        <rect x="516" y="1260" width="396" height="142" rx="16" fill="#ffffff" stroke="#dce7e0" />
+        <circle cx="555" cy="1300" r="20" fill="#e4f2e9" />
+        <text x="549" y="1306" fill="#176044" font-size="16" font-weight="700">2</text>
+        <text x="589" y="1306" fill="#244638" font-size="16" font-weight="700">Navegar</text>
+        <text x="547" y="1343" fill="#61736b" font-size="14">Próxima e Anterior atualizam</text>
+        <text x="547" y="1367" fill="#61736b" font-size="14">somente os livros daquela página.</text>
+
+        <line x1="921" y1="1331" x2="951" y2="1331" stroke="#3b8067" stroke-width="2" marker-end="url(#seta)" />
+
+        <rect x="960" y="1260" width="408" height="142" rx="16" fill="#ffffff" stroke="#dce7e0" />
+        <circle cx="999" cy="1300" r="20" fill="#e4f2e9" />
+        <text x="993" y="1306" fill="#176044" font-size="16" font-weight="700">3</text>
+        <text x="1033" y="1306" fill="#244638" font-size="16" font-weight="700">Empréstimos preservados</text>
+        <text x="991" y="1343" fill="#61736b" font-size="14">O seletor continua consultando</text>
+        <text x="991" y="1367" fill="#176044" font-size="13" font-weight="700">/livros/exemplares/disponiveis</text>
+    </g>
+
+    <text x="86" y="1450" fill="#718079" font-family="Arial, sans-serif" font-size="13">Referência ilustrativa · dados fictícios · as listas de livros ativos e inativos têm paginação independente.</text>
+</svg>

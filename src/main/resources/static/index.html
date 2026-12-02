@@ -12,6 +12,12 @@
         <span class="marca-contexto">Gestão da biblioteca</span>
         <h1>Biblioteca · Cadastro e empréstimos</h1>
         <p>Acervo, leitores e circulação em um só lugar.</p>
+        <div class="acoes-sessao">
+            <span>Sessão administrativa protegida</span>
+            <button id="botao-sair" type="button" class="botao-secundario">
+                Sair
+            </button>
+        </div>
     </header>
 
     <nav aria-label="Navegação principal">
@@ -91,16 +97,30 @@
 
             <h3>Usuários cadastrados</h3>
             <ul id="lista-usuarios"></ul>
-            <button id="botao-mostrar-usuarios" class="botao-lista-expandir" type="button" hidden>
-                Mostrar todos os usuários
-            </button>
+            <div id="paginacao-usuarios" class="paginacao-usuarios"
+                 role="group" aria-label="Paginação dos usuários cadastrados" hidden>
+                <button id="pagina-anterior-usuarios" type="button" disabled>
+                    Anterior
+                </button>
+                <span id="pagina-atual-usuarios" aria-live="polite"></span>
+                <button id="proxima-pagina-usuarios" type="button" disabled>
+                    Próxima
+                </button>
+            </div>
 
             <h3>Usuários inativos</h3>
             <button id="botao-inativos" type="button">Ver usuários inativos</button>
             <ul id="lista-inativos" hidden></ul>
-            <button id="botao-mostrar-inativos" class="botao-lista-expandir" type="button" hidden>
-                Mostrar todos os usuários inativos
-            </button>
+            <div id="paginacao-usuarios-inativos" class="paginacao-usuarios"
+                 role="group" aria-label="Paginação dos usuários inativos" hidden>
+                <button id="pagina-anterior-usuarios-inativos" type="button" disabled>
+                    Anterior
+                </button>
+                <span id="pagina-atual-usuarios-inativos" aria-live="polite"></span>
+                <button id="proxima-pagina-usuarios-inativos" type="button" disabled>
+                    Próxima
+                </button>
+            </div>
 
             <h3>Editar usuário</h3>
             <form id="form-editar-usuario" hidden>
@@ -137,12 +157,32 @@
 
             <h3>Livros cadastrados</h3>
             <ul id="lista-livros" hidden></ul>
+            <div id="paginacao-livros" class="paginacao-livros"
+                 role="group" aria-label="Paginação dos livros cadastrados" hidden>
+                <button id="pagina-anterior-livros" type="button" disabled>
+                    Anterior
+                </button>
+                <span id="pagina-atual-livros" aria-live="polite"></span>
+                <button id="proxima-pagina-livros" type="button" disabled>
+                    Próxima
+                </button>
+            </div>
 
             <h3>Livros inativos</h3>
             <button id="botao-livros-inativos" type="button">
                 Ver livros inativos
             </button>
             <ul id="lista-livros-inativos" hidden></ul>
+            <div id="paginacao-livros-inativos" class="paginacao-livros"
+                 role="group" aria-label="Paginação dos livros inativos" hidden>
+                <button id="pagina-anterior-livros-inativos" type="button" disabled>
+                    Anterior
+                </button>
+                <span id="pagina-atual-livros-inativos" aria-live="polite"></span>
+                <button id="proxima-pagina-livros-inativos" type="button" disabled>
+                    Próxima
+                </button>
+            </div>
         </section>
         <section id="secao-emprestimos" hidden>
             <h3>Registrar empréstimo</h3>

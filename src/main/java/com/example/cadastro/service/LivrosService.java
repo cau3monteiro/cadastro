@@ -6,6 +6,8 @@ import com.example.cadastro.repository.EmprestimoRepository;
 import com.example.cadastro.repository.ExemplarRepository;
 import com.example.cadastro.repository.LivrosRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +45,11 @@ public class LivrosService {
         return livrosRepository.findByAtivoFalse();
     }
 
+    @Transactional(readOnly = true)
+    public Page<LivrosModel> listarPaginado(boolean ativo, Pageable pageable) {
+        return livrosRepository.findByAtivo(ativo, pageable);
+    }
+
 
     @Transactional
     public LivrosModel cadastrar(LivrosModel livro) {
@@ -54,11 +61,20 @@ public class LivrosService {
 
     @Transactional
     public boolean desativar(Long livroId) {
-        LivrosModel livro = livrosRepository.findById(livroId)
+        LivrosModel livro = livrosRepository.buscarPorIdComBloqueio(livroId)
                 .orElse(null);
 
         if (livro == null) {
             return false;
+        }
+
+        if (emprestimoRepository.existsByExemplarLivroIdAndSituacao(
+                livroId,
+                SituacaoEmprestimo.ATIVO
+        )) {
+            throw new IllegalStateException(
+                    "Não é possível desativar um livro com empréstimos ativos"
+            );
         }
 
         livro.setAtivo(false);
@@ -68,7 +84,7 @@ public class LivrosService {
 
     @Transactional
     public boolean ativar(Long livroId) {
-        LivrosModel livro = livrosRepository.findById(livroId)
+        LivrosModel livro = livrosRepository.buscarPorIdComBloqueio(livroId)
                 .orElse(null);
 
         if (livro == null) {
