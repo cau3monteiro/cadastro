@@ -24,6 +24,21 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     Page<Usuario> findByAtivo(boolean ativo, Pageable pageable);
 
+    @Query("""
+            select usuario
+            from Usuario usuario
+            where usuario.ativo = :ativo
+              and (
+                  lower(usuario.nome) like lower(concat('%', :termo, '%'))
+                  or lower(usuario.email) like lower(concat('%', :termo, '%'))
+              )
+            """)
+    Page<Usuario> buscarPorAtivoENomeOuEmail(
+            @Param("ativo") boolean ativo,
+            @Param("termo") String termo,
+            Pageable pageable
+    );
+
     long countByAtivoTrue();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

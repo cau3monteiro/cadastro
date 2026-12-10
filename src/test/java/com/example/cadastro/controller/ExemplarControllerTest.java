@@ -8,14 +8,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import com.example.cadastro.dto.ExemplarResumo;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -139,5 +146,156 @@ class ExemplarControllerTest {
                 .andExpect(jsonPath("$.erro").value(
                         "Não é possível reativar um exemplar de um livro inativo"
                 ));
+    }
+
+    @Test
+    void deveRetornarPaginaDeExemplaresAtivosComDisponibilidade() throws Exception {
+        PageRequest pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        ExemplarResumo resumo = new ExemplarResumo(
+                20L,
+                10L,
+                "O Hobbit",
+                "EX-001",
+                true
+        );
+        when(exemplarService.listarResumoAtivosPorLivroPaginado(10L, pageable))
+                .thenReturn(new PageImpl<>(List.of(resumo), pageable, 1));
+
+        mockMvc.perform(get("/livros/10/exemplares/resumo/pagina"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(20))
+                .andExpect(jsonPath("$.content[0].codigoPatrimonio").value("EX-001"))
+                .andExpect(jsonPath("$.content[0].disponivel").value(true))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
+
+        verify(exemplarService).listarResumoAtivosPorLivroPaginado(10L, pageable);
+    }
+
+    @Test
+    void deveRetornar400ParaPaginacaoDeExemplaresInvalida() throws Exception {
+        mockMvc.perform(get("/livros/10/exemplares/resumo/pagina")
+                        .param("page", "-1"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/livros/10/exemplares/inativos/pagina")
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(exemplarService);
+    }
+
+    @Test
+    void deveBuscarExemplaresAtivosPorCodigoPatrimonial() throws Exception {
+        PageRequest pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        ExemplarResumo resumo = new ExemplarResumo(
+                20L,
+                10L,
+                "O Hobbit",
+                "EX-001",
+                true
+        );
+        when(exemplarService.buscarResumoAtivosPorLivroPaginado(
+                10L,
+                "ex-",
+                pageable
+        ))
+                .thenReturn(new PageImpl<>(List.of(resumo), pageable, 1));
+
+        mockMvc.perform(get("/livros/10/exemplares/resumo/pagina")
+                        .param("q", "  ex-  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].codigoPatrimonio").value("EX-001"))
+                .andExpect(jsonPath("$.content[0].disponivel").value(true))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        verify(exemplarService).buscarResumoAtivosPorLivroPaginado(
+                10L,
+                "ex-",
+                pageable
+        );
+    }
+
+    @Test
+    void deveBuscarExemplaresInativosPorCodigoPatrimonial() throws Exception {
+        PageRequest pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        ExemplarResumo resumo = new ExemplarResumo(
+                21L,
+                10L,
+                "O Hobbit",
+                "OLD-002",
+                false
+        );
+        when(exemplarService.buscarInativosPorLivroPaginado(
+                10L,
+                "old",
+                pageable
+        ))
+                .thenReturn(new PageImpl<>(List.of(resumo), pageable, 1));
+
+        mockMvc.perform(get("/livros/10/exemplares/inativos/pagina")
+                        .param("q", "old"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].codigoPatrimonio").value("OLD-002"))
+                .andExpect(jsonPath("$.content[0].disponivel").value(false))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        verify(exemplarService).buscarInativosPorLivroPaginado(
+                10L,
+                "old",
+                pageable
+        );
+    }
+
+    @Test
+    void deveRetornarPaginaDeExemplaresDisponiveis() throws Exception {
+        PageRequest pageable = PageRequest.of(0, 20);
+        ExemplarResumo resumo = new ExemplarResumo(
+                20L,
+                10L,
+                "O Hobbit",
+                "EX-001",
+                true
+        );
+        when(exemplarService.listarTodosDisponiveisPaginado(pageable))
+                .thenReturn(new PageImpl<>(List.of(resumo), pageable, 1));
+
+        mockMvc.perform(get("/livros/exemplares/disponiveis/pagina"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(20))
+                .andExpect(jsonPath("$.content[0].livroNome").value("O Hobbit"))
+                .andExpect(jsonPath("$.content[0].disponivel").value(true))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
+
+        verify(exemplarService).listarTodosDisponiveisPaginado(pageable);
+    }
+
+    @Test
+    void deveValidarPaginacaoDosExemplaresDisponiveis() throws Exception {
+        mockMvc.perform(get("/livros/exemplares/disponiveis/pagina")
+                        .param("page", "-1"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/livros/exemplares/disponiveis/pagina")
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(exemplarService);
     }
 }

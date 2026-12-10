@@ -61,6 +61,11 @@ let usuariosCadastrados = [];
 let paginaUsuarios = 0;
 let totalPaginasUsuarios = 0;
 let usuariosInativos = [];
+const formBuscarUsuarios = document.querySelector("#form-buscar-usuarios");
+const campoBuscaUsuarios = document.querySelector("#busca-usuarios");
+const botaoLimparBuscaUsuarios =
+    document.querySelector("#limpar-busca-usuarios");
+let termoBuscaUsuarios = "";
 
 const botaoInativos = document.querySelector("#botao-inativos");
 const listaInativos = document.querySelector("#lista-inativos");
@@ -103,11 +108,32 @@ let totalPaginasLivros = 0;
 let totalLivrosAtivos = 0;
 let paginaLivrosInativos = 0;
 let totalPaginasLivrosInativos = 0;
+const formBuscarLivros = document.querySelector("#form-buscar-livros");
+const campoBuscaLivros = document.querySelector("#busca-livros");
+const botaoLimparBuscaLivros =
+    document.querySelector("#limpar-busca-livros");
+let termoBuscaLivros = "";
+const TAMANHO_PAGINA_EXEMPLARES = 20;
+const paginasExemplaresAtivos = new WeakMap();
+const paginasExemplaresInativos = new WeakMap();
+const termosExemplaresAtivos = new WeakMap();
+const termosExemplaresInativos = new WeakMap();
 
 const secaoEmprestimos = document.querySelector("#secao-emprestimos");
 const formEmprestimo = document.querySelector("#form-emprestimo");
 const campoUsuarioEmprestimo = document.querySelector("#usuario-emprestimo");
 const campoExemplarEmprestimo = document.querySelector("#exemplar-emprestimo");
+const paginacaoExemplaresDisponiveis =
+    document.querySelector("#paginacao-exemplares-disponiveis");
+const paginaAnteriorExemplaresDisponiveis =
+    document.querySelector("#pagina-anterior-exemplares-disponiveis");
+const proximaPaginaExemplaresDisponiveis =
+    document.querySelector("#proxima-pagina-exemplares-disponiveis");
+const paginaAtualExemplaresDisponiveis =
+    document.querySelector("#pagina-atual-exemplares-disponiveis");
+const TAMANHO_PAGINA_EXEMPLARES_DISPONIVEIS = 20;
+let paginaExemplaresDisponiveis = 0;
+let totalPaginasExemplaresDisponiveis = 0;
 const listaEmprestimos = document.querySelector("#lista-emprestimos");
 const paginacaoEmprestimosAtivos = document.querySelector("#paginacao-emprestimos-ativos");
 const paginaAnteriorEmprestimosAtivos =
@@ -116,12 +142,32 @@ const proximaPaginaEmprestimosAtivos =
     document.querySelector("#proxima-pagina-emprestimos-ativos");
 const paginaAtualEmprestimosAtivos =
     document.querySelector("#pagina-atual-emprestimos-ativos");
+const formBuscarEmprestimosAtivos =
+    document.querySelector("#form-buscar-emprestimos-ativos");
+const campoBuscaEmprestimosAtivos =
+    document.querySelector("#busca-emprestimos-ativos");
+const botaoLimparBuscaEmprestimosAtivos =
+    document.querySelector("#limpar-busca-emprestimos-ativos");
+const campoDataInicioAtivos =
+    document.querySelector("#data-inicio-ativos");
+const campoDataFimAtivos =
+    document.querySelector("#data-fim-ativos");
 const mensagemEmprestimos = document.querySelector("#mensagem-emprestimos");
 const botaoHistoricoEmprestimos = document.querySelector("#botao-historico-emprestimos");
 const listaHistoricoEmprestimos = document.querySelector("#lista-historico-emprestimos");
 const controlesPaginacaoHistorico = document.querySelector(".paginacao-historico");
 const filtroHistoricoEmprestimos = document.querySelector("#filtro-historico-emprestimos");
 const filtroSituacaoEmprestimos = document.querySelector("#filtro-situacao-emprestimos");
+const formBuscarHistoricoEmprestimos =
+    document.querySelector("#form-buscar-historico-emprestimos");
+const campoBuscaHistoricoEmprestimos =
+    document.querySelector("#busca-historico-emprestimos");
+const botaoLimparBuscaHistoricoEmprestimos =
+    document.querySelector("#limpar-busca-historico-emprestimos");
+const campoDataInicioHistorico =
+    document.querySelector("#data-inicio-historico");
+const campoDataFimHistorico =
+    document.querySelector("#data-fim-historico");
 const botaoPaginaAnteriorHistorico = document.querySelector("#pagina-anterior-historico");
 const botaoProximaPaginaHistorico = document.querySelector("#proxima-pagina-historico");
 const paginaAtualHistorico = document.querySelector("#pagina-atual-historico");
@@ -142,11 +188,13 @@ const botaoExecutarConfirmacaoEmprestimo =
 let acaoEmprestimoPendente = null;
 let paginaEmprestimosAtivos = 0;
 let totalPaginasEmprestimosAtivos = 0;
+let termoBuscaEmprestimosAtivos = "";
 let historicoEmprestimos = [];
 let paginaHistorico = 0;
 let totalPaginasHistorico = 0;
 let totalEmprestimosHistorico = 0;
 let filtrosHistoricoCarregados = false;
+let termoBuscaHistoricoEmprestimos = "";
 
 const secaoMultas = document.querySelector("#secao-multas");
 const campoUsuarioMultas = document.querySelector("#usuario-multas");
@@ -157,18 +205,36 @@ const paginacaoPagamentos = document.querySelector("#paginacao-pagamentos");
 const paginaAnteriorPagamentos = document.querySelector("#pagina-anterior-pagamentos");
 const proximaPaginaPagamentos = document.querySelector("#proxima-pagina-pagamentos");
 const paginaAtualPagamentos = document.querySelector("#pagina-atual-pagamentos");
+const formBuscarPagamentos = document.querySelector("#form-buscar-pagamentos");
+const campoBuscaPagamentos = document.querySelector("#busca-pagamentos");
+const botaoLimparBuscaPagamentos =
+    document.querySelector("#limpar-busca-pagamentos");
+const campoDataInicioPagamentos =
+    document.querySelector("#data-inicio-pagamentos");
+const campoDataFimPagamentos =
+    document.querySelector("#data-fim-pagamentos");
 const TAMANHO_PAGINA_PAGAMENTOS = 20;
 let paginaPagamentos = 0;
 let totalPaginasPagamentos = 0;
+let termoBuscaPagamentos = "";
 const mensagemMultas = document.querySelector("#mensagem-multas");
 const listaEmprestimosAtrasados = document.querySelector("#lista-emprestimos-atrasados");
 const paginacaoAtrasados = document.querySelector("#paginacao-atrasados");
 const paginaAnteriorAtrasados = document.querySelector("#pagina-anterior-atrasados");
 const proximaPaginaAtrasados = document.querySelector("#proxima-pagina-atrasados");
 const paginaAtualAtrasados = document.querySelector("#pagina-atual-atrasados");
+const formBuscarAtrasados = document.querySelector("#form-buscar-atrasados");
+const campoBuscaAtrasados = document.querySelector("#busca-atrasados");
+const botaoLimparBuscaAtrasados =
+    document.querySelector("#limpar-busca-atrasados");
+const campoDataPrevistaInicioAtrasados =
+    document.querySelector("#data-prevista-inicio-atrasados");
+const campoDataPrevistaFimAtrasados =
+    document.querySelector("#data-prevista-fim-atrasados");
 const TAMANHO_PAGINA_ATRASADOS = 20;
 let paginaAtrasados = 0;
 let totalPaginasAtrasados = 0;
+let termoBuscaAtrasados = "";
 
 const descricoesPorSecao = {
     "Visão geral": "Acompanhe os principais indicadores e acesse rapidamente cada fluxo.",
@@ -333,8 +399,16 @@ async function carregarUsuarios() {
     proximaPaginaUsuarios.disabled = true;
 
     try {
+        const parametros = new URLSearchParams({
+            ativo: "true",
+            page: String(paginaUsuarios),
+            size: String(TAMANHO_PAGINA_USUARIOS)
+        });
+        if (termoBuscaUsuarios) {
+            parametros.set("q", termoBuscaUsuarios);
+        }
         const resposta = await fetch(
-            `/usuarios/pagina?ativo=true&page=${paginaUsuarios}&size=${TAMANHO_PAGINA_USUARIOS}`
+            `/usuarios/pagina?${parametros}`
         );
 
         if (!resposta.ok) {
@@ -375,6 +449,28 @@ proximaPaginaUsuarios.addEventListener("click", async () => {
     if (paginaUsuarios + 1 < totalPaginasUsuarios) {
         paginaUsuarios++;
         await carregarUsuarios();
+    }
+});
+
+formBuscarUsuarios.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    termoBuscaUsuarios = campoBuscaUsuarios.value.trim();
+    paginaUsuarios = 0;
+    paginaUsuariosInativos = 0;
+    await carregarUsuarios();
+    if (!listaInativos.hidden) {
+        await carregarUsuariosInativos();
+    }
+});
+
+botaoLimparBuscaUsuarios.addEventListener("click", async () => {
+    campoBuscaUsuarios.value = "";
+    termoBuscaUsuarios = "";
+    paginaUsuarios = 0;
+    paginaUsuariosInativos = 0;
+    await carregarUsuarios();
+    if (!listaInativos.hidden) {
+        await carregarUsuariosInativos();
     }
 });
 
@@ -431,6 +527,94 @@ function atualizarControlesPaginacao(
     if (temRegistros) {
         indicador.textContent = `Página ${pagina.number + 1} de ${pagina.totalPages}`;
     }
+}
+
+function adicionarControlesPaginacaoExemplares(
+    lista,
+    pagina,
+    recarregar,
+    paginas
+) {
+    const controles = document.createElement("div");
+    controles.classList.add("paginacao-exemplares");
+    controles.setAttribute("role", "group");
+    controles.setAttribute("aria-label", "Paginação dos exemplares");
+
+    const anterior = document.createElement("button");
+    anterior.type = "button";
+    anterior.textContent = "Anterior";
+    anterior.disabled = pagina.first;
+    anterior.addEventListener("click", () => {
+        const atual = paginas.get(lista) ?? 0;
+        if (atual > 0) {
+            paginas.set(lista, atual - 1);
+            recarregar();
+        }
+    });
+
+    const indicador = document.createElement("span");
+    indicador.setAttribute("aria-live", "polite");
+    indicador.textContent = `Página ${pagina.number + 1} de ${pagina.totalPages}`;
+
+    const proxima = document.createElement("button");
+    proxima.type = "button";
+    proxima.textContent = "Próxima";
+    proxima.disabled = pagina.last;
+    proxima.addEventListener("click", () => {
+        const atual = paginas.get(lista) ?? 0;
+        if (atual + 1 < pagina.totalPages) {
+            paginas.set(lista, atual + 1);
+            recarregar();
+        }
+    });
+
+    controles.append(anterior, indicador, proxima);
+    const item = document.createElement("li");
+    item.classList.add("estado-paginacao");
+    item.append(controles);
+    lista.append(item);
+}
+
+function adicionarBuscaExemplares(
+    lista,
+    termos,
+    paginas,
+    recarregar
+) {
+    const item = document.createElement("li");
+    item.classList.add("busca-exemplares");
+
+    const formulario = document.createElement("form");
+    const rotulo = document.createElement("label");
+    const campo = document.createElement("input");
+    const buscar = document.createElement("button");
+    const limpar = document.createElement("button");
+
+    rotulo.textContent = "Buscar por código patrimonial";
+    campo.type = "search";
+    campo.autocomplete = "off";
+    campo.value = termos.get(lista) ?? "";
+    buscar.type = "submit";
+    buscar.textContent = "Buscar";
+    limpar.type = "button";
+    limpar.textContent = "Limpar";
+
+    formulario.addEventListener("submit", (evento) => {
+        evento.preventDefault();
+        termos.set(lista, campo.value.trim());
+        paginas.set(lista, 0);
+        recarregar();
+    });
+    limpar.addEventListener("click", () => {
+        campo.value = "";
+        termos.set(lista, "");
+        paginas.set(lista, 0);
+        recarregar();
+    });
+
+    formulario.append(rotulo, campo, buscar, limpar);
+    item.append(formulario);
+    lista.append(item);
 }
 
 async function editarUsuario(id) {
@@ -550,8 +734,16 @@ async function carregarUsuariosInativos() {
     proximaPaginaUsuariosInativos.disabled = true;
 
     try {
+        const parametros = new URLSearchParams({
+            ativo: "false",
+            page: String(paginaUsuariosInativos),
+            size: String(TAMANHO_PAGINA_USUARIOS)
+        });
+        if (termoBuscaUsuarios) {
+            parametros.set("q", termoBuscaUsuarios);
+        }
         const resposta = await fetch(
-            `/usuarios/pagina?ativo=false&page=${paginaUsuariosInativos}&size=${TAMANHO_PAGINA_USUARIOS}`
+            `/usuarios/pagina?${parametros}`
         );
 
         if (!resposta.ok) {
@@ -683,8 +875,16 @@ async function carregarLivros() {
     proximaPaginaLivros.disabled = true;
 
     try {
+        const parametros = new URLSearchParams({
+            ativo: "true",
+            page: String(paginaLivros),
+            size: String(TAMANHO_PAGINA_LIVROS)
+        });
+        if (termoBuscaLivros) {
+            parametros.set("q", termoBuscaLivros);
+        }
         const resposta = await fetch(
-            `/livros/pagina?ativo=true&page=${paginaLivros}&size=${TAMANHO_PAGINA_LIVROS}`
+            `/livros/pagina?${parametros}`
         );
 
         if (!resposta.ok) {
@@ -805,6 +1005,28 @@ proximaPaginaLivros.addEventListener("click", async () => {
     }
 });
 
+formBuscarLivros.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    termoBuscaLivros = campoBuscaLivros.value.trim();
+    paginaLivros = 0;
+    paginaLivrosInativos = 0;
+    await carregarLivros();
+    if (!listaLivrosInativos.hidden) {
+        await carregarLivrosInativos();
+    }
+});
+
+botaoLimparBuscaLivros.addEventListener("click", async () => {
+    campoBuscaLivros.value = "";
+    termoBuscaLivros = "";
+    paginaLivros = 0;
+    paginaLivrosInativos = 0;
+    await carregarLivros();
+    if (!listaLivrosInativos.hidden) {
+        await carregarLivrosInativos();
+    }
+});
+
 botaoLivrosInativos.addEventListener("click", async () => {
     listaLivrosInativos.hidden = !listaLivrosInativos.hidden;
     botaoLivrosInativos.textContent = listaLivrosInativos.hidden
@@ -825,8 +1047,16 @@ async function carregarLivrosInativos() {
     proximaPaginaLivrosInativos.disabled = true;
 
     try {
+        const parametros = new URLSearchParams({
+            ativo: "false",
+            page: String(paginaLivrosInativos),
+            size: String(TAMANHO_PAGINA_LIVROS)
+        });
+        if (termoBuscaLivros) {
+            parametros.set("q", termoBuscaLivros);
+        }
         const resposta = await fetch(
-            `/livros/pagina?ativo=false&page=${paginaLivrosInativos}&size=${TAMANHO_PAGINA_LIVROS}`
+            `/livros/pagina?${parametros}`
         );
         if (!resposta.ok) {
             throw new Error(await mensagemDeErroDaResposta(resposta));
@@ -941,14 +1171,36 @@ async function carregarExemplares(livroId, lista) {
     lista.replaceChildren();
 
     try {
+        const paginaSolicitada = paginasExemplaresAtivos.get(lista) ?? 0;
+        const parametros = new URLSearchParams({
+            page: String(paginaSolicitada),
+            size: String(TAMANHO_PAGINA_EXEMPLARES)
+        });
+        const termo = termosExemplaresAtivos.get(lista) ?? "";
+        if (termo) {
+            parametros.set("q", termo);
+        }
         const resposta = await fetch(
-            `/livros/${livroId}/exemplares/resumo`
+            `/livros/${livroId}/exemplares/resumo/pagina?${parametros}`
         );
         if (!resposta.ok) {
             throw new Error(await mensagemDeErroDaResposta(resposta));
         }
 
-        const exemplares = await resposta.json();
+        const pagina = await resposta.json();
+        if (pagina.totalPages > 0 && paginaSolicitada >= pagina.totalPages) {
+            paginasExemplaresAtivos.set(lista, pagina.totalPages - 1);
+            return carregarExemplares(livroId, lista);
+        }
+        paginasExemplaresAtivos.set(lista, pagina.totalPages === 0 ? 0 : pagina.number);
+        const exemplares = pagina.content;
+
+        adicionarBuscaExemplares(
+            lista,
+            termosExemplaresAtivos,
+            paginasExemplaresAtivos,
+            () => carregarExemplares(livroId, lista)
+        );
 
         if (exemplares.length === 0) {
             adicionarMensagemListaVazia(lista, "Este livro não possui exemplares ativos.");
@@ -991,6 +1243,12 @@ async function carregarExemplares(livroId, lista) {
             item.append(etiquetaDisponibilidade, botaoDesativar);
             lista.append(item);
         });
+        adicionarControlesPaginacaoExemplares(
+            lista,
+            pagina,
+            () => carregarExemplares(livroId, lista),
+            paginasExemplaresAtivos
+        );
     } catch (erro) {
         mostrarMensagemLivros(`Falha ao carregar exemplares: ${erro.message}`);
     }
@@ -1000,14 +1258,48 @@ async function carregarExemplaresInativos(livroId, listaInativos, listaAtivos) {
     listaInativos.replaceChildren();
 
     try {
+        const paginaSolicitada = paginasExemplaresInativos.get(listaInativos) ?? 0;
+        const parametros = new URLSearchParams({
+            page: String(paginaSolicitada),
+            size: String(TAMANHO_PAGINA_EXEMPLARES)
+        });
+        const termo = termosExemplaresInativos.get(listaInativos) ?? "";
+        if (termo) {
+            parametros.set("q", termo);
+        }
         const resposta = await fetch(
-            `/livros/${livroId}/exemplares/inativos`
+            `/livros/${livroId}/exemplares/inativos/pagina?${parametros}`
         );
         if (!resposta.ok) {
             throw new Error(await mensagemDeErroDaResposta(resposta));
         }
 
-        const exemplares = await resposta.json();
+        const pagina = await resposta.json();
+        if (pagina.totalPages > 0 && paginaSolicitada >= pagina.totalPages) {
+            paginasExemplaresInativos.set(listaInativos, pagina.totalPages - 1);
+            return carregarExemplaresInativos(
+                livroId,
+                listaInativos,
+                listaAtivos
+            );
+        }
+        paginasExemplaresInativos.set(
+            listaInativos,
+            pagina.totalPages === 0 ? 0 : pagina.number
+        );
+        const exemplares = pagina.content;
+
+        adicionarBuscaExemplares(
+            listaInativos,
+            termosExemplaresInativos,
+            paginasExemplaresInativos,
+            () => carregarExemplaresInativos(
+                livroId,
+                listaInativos,
+                listaAtivos
+            )
+        );
+
         if (exemplares.length === 0) {
             adicionarMensagemListaVazia(listaInativos, "Nenhum exemplar inativo.");
             return;
@@ -1034,6 +1326,16 @@ async function carregarExemplaresInativos(livroId, listaInativos, listaAtivos) {
             item.append(botaoReativar);
             listaInativos.append(item);
         });
+        adicionarControlesPaginacaoExemplares(
+            listaInativos,
+            pagina,
+            () => carregarExemplaresInativos(
+                livroId,
+                listaInativos,
+                listaAtivos
+            ),
+            paginasExemplaresInativos
+        );
     } catch (erro) {
         mostrarMensagemLivros(
             `Falha ao carregar exemplares inativos: ${erro.message}`
@@ -1084,6 +1386,76 @@ function mostrarMensagemEmprestimos(texto) {
     atualizarMensagemStatus(mensagemEmprestimos, texto);
 }
 
+async function carregarExemplaresDisponiveisParaEmprestimo() {
+    paginacaoExemplaresDisponiveis.hidden = true;
+    paginaAnteriorExemplaresDisponiveis.disabled = true;
+    proximaPaginaExemplaresDisponiveis.disabled = true;
+    campoExemplarEmprestimo.replaceChildren();
+    campoExemplarEmprestimo.add(
+        new Option("Selecione um exemplar disponível", "")
+    );
+
+    try {
+        const parametros = new URLSearchParams({
+            page: String(paginaExemplaresDisponiveis),
+            size: String(TAMANHO_PAGINA_EXEMPLARES_DISPONIVEIS)
+        });
+        const resposta = await fetch(
+            `/livros/exemplares/disponiveis/pagina?${parametros}`
+        );
+        if (!resposta.ok) {
+            throw new Error(await mensagemDeErroDaResposta(resposta));
+        }
+
+        const pagina = await resposta.json();
+        if (pagina.totalPages > 0 &&
+            paginaExemplaresDisponiveis >= pagina.totalPages) {
+            paginaExemplaresDisponiveis = pagina.totalPages - 1;
+            return carregarExemplaresDisponiveisParaEmprestimo();
+        }
+
+        paginaExemplaresDisponiveis =
+            pagina.totalPages === 0 ? 0 : pagina.number;
+        totalPaginasExemplaresDisponiveis = pagina.totalPages;
+        pagina.content.forEach((exemplar) => {
+            campoExemplarEmprestimo.add(new Option(
+                `${exemplar.livroNome} — patrimônio ${exemplar.codigoPatrimonio}`,
+                exemplar.id
+            ));
+        });
+
+        atualizarControlesPaginacao(
+            paginacaoExemplaresDisponiveis,
+            paginaAnteriorExemplaresDisponiveis,
+            proximaPaginaExemplaresDisponiveis,
+            paginaAtualExemplaresDisponiveis,
+            pagina,
+            true
+        );
+        return true;
+    } catch (erro) {
+        mostrarMensagemEmprestimos(
+            `Falha ao carregar exemplares disponíveis: ${erro.message}`
+        );
+        return false;
+    }
+}
+
+paginaAnteriorExemplaresDisponiveis.addEventListener("click", async () => {
+    if (paginaExemplaresDisponiveis > 0) {
+        paginaExemplaresDisponiveis--;
+        await carregarExemplaresDisponiveisParaEmprestimo();
+    }
+});
+
+proximaPaginaExemplaresDisponiveis.addEventListener("click", async () => {
+    if (paginaExemplaresDisponiveis + 1 <
+        totalPaginasExemplaresDisponiveis) {
+        paginaExemplaresDisponiveis++;
+        await carregarExemplaresDisponiveisParaEmprestimo();
+    }
+});
+
 async function carregarEmprestimos(numeroPagina = 0, carregarOpcoes = true) {
     mensagemEmprestimos.hidden = true;
     listaEmprestimos.replaceChildren();
@@ -1093,11 +1465,20 @@ async function carregarEmprestimos(numeroPagina = 0, carregarOpcoes = true) {
             page: String(numeroPagina),
             size: String(TAMANHO_PAGINA_EMPRESTIMOS_ATIVOS)
         });
+        if (termoBuscaEmprestimosAtivos) {
+            parametros.set("q", termoBuscaEmprestimosAtivos);
+        }
+        if (campoDataInicioAtivos.value) {
+            parametros.set("dataInicio", campoDataInicioAtivos.value);
+        }
+        if (campoDataFimAtivos.value) {
+            parametros.set("dataFim", campoDataFimAtivos.value);
+        }
         const requisicoes = [
             fetch(`/emprestimos/ativos/pagina?${parametros}`)
         ];
         if (carregarOpcoes) {
-            requisicoes.push(fetch("/usuarios"), fetch("/livros/exemplares/disponiveis"));
+            requisicoes.push(fetch("/usuarios"));
         }
 
         const respostas = await Promise.all(requisicoes);
@@ -1107,10 +1488,9 @@ async function carregarEmprestimos(numeroPagina = 0, carregarOpcoes = true) {
             }
         }
 
-        const [paginaEmprestimos, usuarios, exemplaresDisponiveis] = await Promise.all([
+        const [paginaEmprestimos, usuarios] = await Promise.all([
             respostas[0].json(),
-            carregarOpcoes ? respostas[1].json() : Promise.resolve(null),
-            carregarOpcoes ? respostas[2].json() : Promise.resolve(null)
+            carregarOpcoes ? respostas[1].json() : Promise.resolve(null)
         ]);
         if (carregarOpcoes) {
             campoUsuarioEmprestimo.replaceChildren();
@@ -1120,17 +1500,7 @@ async function carregarEmprestimos(numeroPagina = 0, carregarOpcoes = true) {
                     new Option(`${usuario.nome} (ID ${usuario.id})`, usuario.id)
                 );
             });
-
-            campoExemplarEmprestimo.replaceChildren();
-            campoExemplarEmprestimo.add(
-                new Option("Selecione um exemplar disponível", "")
-            );
-            exemplaresDisponiveis.forEach((exemplar) => {
-                campoExemplarEmprestimo.add(new Option(
-                    `${exemplar.livroNome} — patrimônio ${exemplar.codigoPatrimonio}`,
-                    exemplar.id
-                ));
-            });
+            await carregarExemplaresDisponiveisParaEmprestimo();
         }
 
         paginaEmprestimosAtivos = paginaEmprestimos.number;
@@ -1241,6 +1611,51 @@ paginaAnteriorEmprestimosAtivos.addEventListener("click", () => {
 proximaPaginaEmprestimosAtivos.addEventListener("click", () => {
     if (paginaEmprestimosAtivos + 1 < totalPaginasEmprestimosAtivos) {
         carregarEmprestimos(paginaEmprestimosAtivos + 1, false);
+    }
+});
+
+formBuscarEmprestimosAtivos.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    termoBuscaEmprestimosAtivos =
+        campoBuscaEmprestimosAtivos.value.trim();
+    paginaEmprestimosAtivos = 0;
+    if (validarPeriodoEmprestimosAtivos()) {
+        carregarEmprestimos(0, false);
+    }
+});
+
+botaoLimparBuscaEmprestimosAtivos.addEventListener("click", () => {
+    campoBuscaEmprestimosAtivos.value = "";
+    termoBuscaEmprestimosAtivos = "";
+    campoDataInicioAtivos.value = "";
+    campoDataFimAtivos.value = "";
+    paginaEmprestimosAtivos = 0;
+    carregarEmprestimos(0, false);
+});
+
+function validarPeriodoEmprestimosAtivos() {
+    const inicio = campoDataInicioAtivos.value;
+    const fim = campoDataFimAtivos.value;
+    if (inicio && fim && inicio > fim) {
+        mostrarMensagemEmprestimos(
+            "A data inicial não pode ser posterior à data final."
+        );
+        return false;
+    }
+    return true;
+}
+
+campoDataInicioAtivos.addEventListener("change", () => {
+    paginaEmprestimosAtivos = 0;
+    if (validarPeriodoEmprestimosAtivos()) {
+        carregarEmprestimos(0, false);
+    }
+});
+
+campoDataFimAtivos.addEventListener("change", () => {
+    paginaEmprestimosAtivos = 0;
+    if (validarPeriodoEmprestimosAtivos()) {
+        carregarEmprestimos(0, false);
     }
 });
 
@@ -1384,6 +1799,48 @@ filtroSituacaoEmprestimos.addEventListener("change", () => {
     paginaHistorico = 0;
     carregarHistoricoEmprestimos();
 });
+campoDataInicioHistorico.addEventListener("change", () => {
+    paginaHistorico = 0;
+    if (validarPeriodoHistorico()) {
+        carregarHistoricoEmprestimos();
+    }
+});
+campoDataFimHistorico.addEventListener("change", () => {
+    paginaHistorico = 0;
+    if (validarPeriodoHistorico()) {
+        carregarHistoricoEmprestimos();
+    }
+});
+function validarPeriodoHistorico() {
+    const inicio = campoDataInicioHistorico.value;
+    const fim = campoDataFimHistorico.value;
+    if (inicio && fim && inicio > fim) {
+        atualizarMensagemStatus(
+            mensagemEmprestimos,
+            "A data inicial não pode ser posterior à data final."
+        );
+        return false;
+    }
+    atualizarMensagemStatus(mensagemEmprestimos, "");
+    return true;
+}
+formBuscarHistoricoEmprestimos.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    termoBuscaHistoricoEmprestimos =
+        campoBuscaHistoricoEmprestimos.value.trim();
+    paginaHistorico = 0;
+    if (validarPeriodoHistorico()) {
+        carregarHistoricoEmprestimos();
+    }
+});
+botaoLimparBuscaHistoricoEmprestimos.addEventListener("click", () => {
+    campoBuscaHistoricoEmprestimos.value = "";
+    termoBuscaHistoricoEmprestimos = "";
+    campoDataInicioHistorico.value = "";
+    campoDataFimHistorico.value = "";
+    paginaHistorico = 0;
+    carregarHistoricoEmprestimos();
+});
 botaoPaginaAnteriorHistorico.addEventListener("click", () => {
     if (paginaHistorico > 0) {
         paginaHistorico -= 1;
@@ -1442,6 +1899,15 @@ async function carregarHistoricoEmprestimos() {
         if (filtroSituacaoEmprestimos.value) {
             parametros.set("situacao", filtroSituacaoEmprestimos.value);
         }
+        if (termoBuscaHistoricoEmprestimos) {
+            parametros.set("q", termoBuscaHistoricoEmprestimos);
+        }
+        if (campoDataInicioHistorico.value) {
+            parametros.set("dataInicio", campoDataInicioHistorico.value);
+        }
+        if (campoDataFimHistorico.value) {
+            parametros.set("dataFim", campoDataFimHistorico.value);
+        }
         const resposta = await fetch(`/emprestimos/historico?${parametros}`);
         if (!resposta.ok) {
             throw new Error(await mensagemDeErroDaResposta(resposta));
@@ -1472,7 +1938,8 @@ function renderizarHistoricoEmprestimos() {
     if (historicoEmprestimos.length === 0) {
         const texto = totalEmprestimosHistorico === 0 &&
             !filtroHistoricoEmprestimos.value &&
-            !filtroSituacaoEmprestimos.value
+            !filtroSituacaoEmprestimos.value &&
+            !termoBuscaHistoricoEmprestimos
             ? "Nenhum empréstimo registrado."
             : "Nenhum empréstimo corresponde aos filtros selecionados.";
         adicionarMensagemListaVazia(listaHistoricoEmprestimos, texto);
@@ -1553,6 +2020,50 @@ proximaPaginaAtrasados.addEventListener("click", () => {
     }
 });
 
+formBuscarAtrasados.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    termoBuscaAtrasados = campoBuscaAtrasados.value.trim();
+    paginaAtrasados = 0;
+    if (validarPeriodoAtrasados()) {
+        carregarEmprestimosAtrasados(0);
+    }
+});
+
+botaoLimparBuscaAtrasados.addEventListener("click", () => {
+    campoBuscaAtrasados.value = "";
+    termoBuscaAtrasados = "";
+    campoDataPrevistaInicioAtrasados.value = "";
+    campoDataPrevistaFimAtrasados.value = "";
+    paginaAtrasados = 0;
+    carregarEmprestimosAtrasados(0);
+});
+
+function validarPeriodoAtrasados() {
+    const inicio = campoDataPrevistaInicioAtrasados.value;
+    const fim = campoDataPrevistaFimAtrasados.value;
+    if (inicio && fim && inicio > fim) {
+        mostrarMensagemMultas(
+            "A data inicial não pode ser posterior à data final."
+        );
+        return false;
+    }
+    return true;
+}
+
+campoDataPrevistaInicioAtrasados.addEventListener("change", () => {
+    paginaAtrasados = 0;
+    if (validarPeriodoAtrasados()) {
+        carregarEmprestimosAtrasados(0);
+    }
+});
+
+campoDataPrevistaFimAtrasados.addEventListener("change", () => {
+    paginaAtrasados = 0;
+    if (validarPeriodoAtrasados()) {
+        carregarEmprestimosAtrasados(0);
+    }
+});
+
 async function carregarEmprestimosAtrasados(numeroPagina = 0) {
     listaEmprestimosAtrasados.replaceChildren();
 
@@ -1561,6 +2072,21 @@ async function carregarEmprestimosAtrasados(numeroPagina = 0) {
             page: String(numeroPagina),
             size: String(TAMANHO_PAGINA_ATRASADOS)
         });
+        if (termoBuscaAtrasados) {
+            parametros.set("q", termoBuscaAtrasados);
+        }
+        if (campoDataPrevistaInicioAtrasados.value) {
+            parametros.set(
+                "dataPrevistaInicio",
+                campoDataPrevistaInicioAtrasados.value
+            );
+        }
+        if (campoDataPrevistaFimAtrasados.value) {
+            parametros.set(
+                "dataPrevistaFim",
+                campoDataPrevistaFimAtrasados.value
+            );
+        }
         const resposta = await fetch(`/emprestimos/atrasados/pagina?${parametros}`);
         if (!resposta.ok) {
             throw new Error(await mensagemDeErroDaResposta(resposta));
@@ -1666,7 +2192,69 @@ async function devolverEmprestimoAtrasado(emprestimo) {
 
 campoUsuarioMultas.addEventListener("change", () => {
     paginaPagamentos = 0;
+    termoBuscaPagamentos = "";
+    campoBuscaPagamentos.value = "";
+    campoDataInicioPagamentos.value = "";
+    campoDataFimPagamentos.value = "";
     carregarMultasDoUsuario();
+});
+
+formBuscarPagamentos.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    termoBuscaPagamentos = campoBuscaPagamentos.value.trim();
+    paginaPagamentos = 0;
+    carregarPaginaPagamentos(0).catch((erro) => {
+        mostrarMensagemMultas(
+            `Falha ao consultar pagamentos: ${erro.message}`
+        );
+    });
+});
+
+botaoLimparBuscaPagamentos.addEventListener("click", () => {
+    campoBuscaPagamentos.value = "";
+    termoBuscaPagamentos = "";
+    campoDataInicioPagamentos.value = "";
+    campoDataFimPagamentos.value = "";
+    paginaPagamentos = 0;
+    carregarPaginaPagamentos(0).catch((erro) => {
+        mostrarMensagemMultas(
+            `Falha ao consultar pagamentos: ${erro.message}`
+        );
+    });
+});
+
+function validarPeriodoPagamentos() {
+    const inicio = campoDataInicioPagamentos.value;
+    const fim = campoDataFimPagamentos.value;
+    if (inicio && fim && inicio > fim) {
+        mostrarMensagemMultas(
+            "A data inicial não pode ser posterior à data final."
+        );
+        return false;
+    }
+    return true;
+}
+
+campoDataInicioPagamentos.addEventListener("change", () => {
+    paginaPagamentos = 0;
+    if (validarPeriodoPagamentos()) {
+        carregarPaginaPagamentos(0).catch((erro) => {
+            mostrarMensagemMultas(
+                `Falha ao consultar pagamentos: ${erro.message}`
+            );
+        });
+    }
+});
+
+campoDataFimPagamentos.addEventListener("change", () => {
+    paginaPagamentos = 0;
+    if (validarPeriodoPagamentos()) {
+        carregarPaginaPagamentos(0).catch((erro) => {
+            mostrarMensagemMultas(
+                `Falha ao consultar pagamentos: ${erro.message}`
+            );
+        });
+    }
 });
 
 paginaAnteriorPagamentos.addEventListener("click", () => {
@@ -1793,6 +2381,15 @@ async function carregarPaginaPagamentos(numeroPagina) {
         page: String(numeroPagina),
         size: String(TAMANHO_PAGINA_PAGAMENTOS)
     });
+    if (termoBuscaPagamentos) {
+        parametros.set("q", termoBuscaPagamentos);
+    }
+    if (campoDataInicioPagamentos.value) {
+        parametros.set("dataInicio", campoDataInicioPagamentos.value);
+    }
+    if (campoDataFimPagamentos.value) {
+        parametros.set("dataFim", campoDataFimPagamentos.value);
+    }
     const resposta = await fetch(
         `/usuarios/${usuarioId}/pagamentos/historico?${parametros}`
     );

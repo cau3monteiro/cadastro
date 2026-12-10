@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Fluxo de busca nos empréstimos de um usuário</title>
+  <desc id="descricao">Diagrama da consulta paginada de empréstimos por usuário com filtro opcional por livro ou patrimônio.</desc>
+  <rect width="1200" height="700" fill="#f3f6f4"/>
+  <rect width="1200" height="112" fill="#176b57"/>
+  <text x="72" y="48" fill="#bfe0d2" font-family="Arial" font-size="14" font-weight="700">EMPRÉSTIMOS POR USUÁRIO</text>
+  <text x="72" y="86" fill="#fff" font-family="Arial" font-size="28" font-weight="700">Busca paginada no histórico do leitor</text>
+
+  <g font-family="Arial">
+    <rect x="72" y="150" width="250" height="250" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <circle cx="112" cy="190" r="20" fill="#e6f3ec"/>
+    <text x="106" y="196" fill="#176b57" font-size="16" font-weight="700">1</text>
+    <text x="112" y="232" fill="#20302b" font-size="18" font-weight="700">Informar filtros</text>
+    <text x="112" y="272" fill="#60716b" font-size="14">Usuário identificado por</text>
+    <text x="112" y="296" fill="#60716b" font-size="14">usuarioId e termo opcional</text>
+    <text x="112" y="320" fill="#60716b" font-size="14">por livro ou patrimônio.</text>
+    <rect x="112" y="342" width="170" height="38" rx="8" fill="#f7faf8" stroke="#dce7e2"/>
+    <text x="130" y="366" fill="#315b48" font-size="13" font-weight="700">q = O Hobbit</text>
+
+    <path d="M322 275H365" stroke="#3b8067" stroke-width="3" marker-end="url(#seta)"/>
+
+    <rect x="365" y="150" width="250" height="250" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <circle cx="405" cy="190" r="20" fill="#e6f3ec"/>
+    <text x="399" y="196" fill="#176b57" font-size="16" font-weight="700">2</text>
+    <text x="405" y="232" fill="#20302b" font-size="18" font-weight="700">Aplicar filtros</text>
+    <text x="405" y="272" fill="#60716b" font-size="14">O repositório restringe</text>
+    <text x="405" y="296" fill="#60716b" font-size="14">ao usuarioId informado</text>
+    <text x="405" y="320" fill="#60716b" font-size="14">e busca o termo no livro</text>
+    <text x="405" y="344" fill="#60716b" font-size="14">ou patrimônio.</text>
+
+    <path d="M615 275H658" stroke="#3b8067" stroke-width="3" marker-end="url(#seta)"/>
+
+    <rect x="658" y="150" width="470" height="250" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <circle cx="698" cy="190" r="20" fill="#e6f3ec"/>
+    <text x="692" y="196" fill="#176b57" font-size="16" font-weight="700">3</text>
+    <text x="738" y="232" fill="#20302b" font-size="18" font-weight="700">Receber página</text>
+    <text x="698" y="272" fill="#60716b" font-size="14">20 registros por padrão, ordenados pelo ID decrescente.</text>
+    <rect x="698" y="292" width="390" height="78" rx="10" fill="#f7faf8" stroke="#dce7e2"/>
+    <text x="716" y="322" fill="#20302b" font-size="14" font-weight="700">Empréstimo 41 — Ana Silva</text>
+    <text x="716" y="348" fill="#60716b" font-size="13">O Hobbit · patrimônio EX-031</text>
+
+    <rect x="72" y="438" width="1056" height="170" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <text x="112" y="482" fill="#20302b" font-size="18" font-weight="700">Novo fluxo da API</text>
+    <rect x="112" y="502" width="976" height="54" rx="9" fill="#eef6f1" stroke="#cfe1d7"/>
+    <text x="132" y="535" fill="#315b48" font-family="monospace" font-size="14">GET /emprestimos/usuario/7/pagina?page=0&amp;size=20&amp;q=O%20Hobbit</text>
+    <text x="112" y="586" fill="#60716b" font-size="14">Sem q, o endpoint mantém a consulta paginada completa do usuário.</text>
+  </g>
+  <defs>
+    <marker id="seta" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3b8067"/>
+    </marker>
+  </defs>
+</svg>

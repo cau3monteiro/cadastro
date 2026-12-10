@@ -3,6 +3,7 @@ package com.example.cadastro.controller;
 import com.example.cadastro.dto.ResumoMultasUsuario;
 import com.example.cadastro.dto.PaginaPagamentosResposta;
 import com.example.cadastro.dto.PaginaUsuariosResposta;
+import com.example.cadastro.dto.PagamentoMultaResumo;
 import com.example.cadastro.entities.PagamentoMulta;
 import com.example.cadastro.entities.Usuario;
 import com.example.cadastro.service.PagamentoMultaService;
@@ -13,9 +14,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @AllArgsConstructor
@@ -41,7 +46,8 @@ public class UsuarioController {
     public PaginaUsuariosResposta listarPaginado(
             @RequestParam boolean ativo,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q
     ) {
         if (page < 0 || size < 1 || size > 100) {
             throw new IllegalArgumentException(
@@ -49,10 +55,22 @@ public class UsuarioController {
             );
         }
 
-        return PaginaUsuariosResposta.de(usuarioService.listarPaginado(
-                ativo,
-                PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"))
-        ));
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        String termo = q.trim();
+
+        if (termo.isEmpty()) {
+            return PaginaUsuariosResposta.de(
+                    usuarioService.listarPaginado(ativo, pageable)
+            );
+        }
+
+        return PaginaUsuariosResposta.de(
+                usuarioService.buscarPaginado(ativo, termo, pageable)
+        );
     }
 
     @GetMapping("/{id}")
@@ -113,24 +131,44 @@ public class UsuarioController {
     public PaginaPagamentosResposta listarHistoricoPagamentosPorUsuario(
             @PathVariable Long usuarioId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dataInicio,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dataFim
     ) {
         if (page < 0 || size < 1 || size > 100) {
             throw new IllegalArgumentException(
                     "A página deve ser não negativa e o tamanho deve estar entre 1 e 100"
             );
         }
+        if (dataInicio != null && dataFim != null &&
+            dataInicio.isAfter(dataFim)) {
+            throw new IllegalArgumentException(
+                    "A data inicial não pode ser posterior à data final"
+            );
+        }
 
-        return PaginaPagamentosResposta.de(
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.ASC, "dataPagamento")
+                        .and(Sort.by(Sort.Direction.ASC, "id"))
+        );
+        String termo = q.trim();
+
+        Page<PagamentoMultaResumo> pagina =
                 pagamentoMultaService.listarResumoPagamentosPorUsuario(
                         usuarioId,
-                        PageRequest.of(
-                                page,
-                                size,
-                                Sort.by(Sort.Direction.ASC, "dataPagamento")
-                                        .and(Sort.by(Sort.Direction.ASC, "id"))
-                        )
-                )
-        );
+                        termo.isEmpty() ? null : termo,
+                        dataInicio,
+                        dataFim,
+                        pageable
+                );
+
+        return PaginaPagamentosResposta.de(pagina);
     }
 }

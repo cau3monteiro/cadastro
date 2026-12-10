@@ -166,4 +166,48 @@ public class PagamentoMultaService {
 
         return pagamentoMultaRepository.buscarResumoPorUsuario(usuarioId, pageable);
     }
+
+    @Transactional(readOnly = true)
+    public Page<PagamentoMultaResumo> listarResumoPagamentosPorUsuario(
+            Long usuarioId,
+            String termo,
+            Pageable pageable
+    ) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new EntityNotFoundException("Usuário não encontrado.");
+        }
+
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return pagamentoMultaRepository.buscarResumoPorUsuario(
+                usuarioId,
+                termoNormalizado,
+                null,
+                null,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PagamentoMultaResumo> listarResumoPagamentosPorUsuario(
+            Long usuarioId,
+            String termo,
+            LocalDate dataInicio,
+            LocalDate dataFim,
+            Pageable pageable
+    ) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new EntityNotFoundException("Usuário não encontrado.");
+        }
+
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return pagamentoMultaRepository.buscarResumoPorUsuario(
+                usuarioId,
+                termoNormalizado,
+                dataInicio,
+                dataFim,
+                pageable
+        );
+    }
 }

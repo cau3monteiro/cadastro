@@ -53,6 +53,35 @@ class LivrosRepositoryTest {
         assertTrue(segundaPagina.isLast());
     }
 
+    @Test
+    @Transactional
+    void deveBuscarLivrosAtivosPorNome() {
+        LivrosModel ativo = livrosRepository.save(
+                criarLivro("O Hobbit", true)
+        );
+        LivrosModel inativo = livrosRepository.save(
+                criarLivro("Hobbit inativo", false)
+        );
+
+        Page<LivrosModel> paginaAtivos =
+                livrosRepository.buscarPorAtivoENome(
+                        true,
+                        "hobbit",
+                        PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id"))
+                );
+        Page<LivrosModel> paginaInativos =
+                livrosRepository.buscarPorAtivoENome(
+                        false,
+                        "hobbit",
+                        PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id"))
+                );
+
+        assertEquals(List.of(ativo.getId()),
+                paginaAtivos.getContent().stream().map(LivrosModel::getId).toList());
+        assertEquals(List.of(inativo.getId()),
+                paginaInativos.getContent().stream().map(LivrosModel::getId).toList());
+    }
+
     private LivrosModel criarLivro(String identificador, boolean ativo) {
         LivrosModel livro = new LivrosModel();
         livro.setNome("Livro de teste " + identificador);

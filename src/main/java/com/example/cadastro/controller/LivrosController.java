@@ -40,7 +40,8 @@ public class LivrosController {
     public PaginaLivrosResposta listarPaginado(
             @RequestParam boolean ativo,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q
     ) {
         if (page < 0 || size < 1 || size > 100) {
             throw new IllegalArgumentException(
@@ -48,10 +49,22 @@ public class LivrosController {
             );
         }
 
-        return PaginaLivrosResposta.de(livrosService.listarPaginado(
-                ativo,
-                PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"))
-        ));
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        String termo = q.trim();
+
+        if (termo.isEmpty()) {
+            return PaginaLivrosResposta.de(
+                    livrosService.listarPaginado(ativo, pageable)
+            );
+        }
+
+        return PaginaLivrosResposta.de(
+                livrosService.buscarPaginado(ativo, termo, pageable)
+        );
     }
 
     @PostMapping

@@ -81,6 +81,34 @@ class UsuarioRepositoryTest {
         assertEquals(1, paginaInativos.getTotalElements());
     }
 
+    @Test
+    @Transactional
+    void deveBuscarAtivosPorNomeOuEmail() {
+        Usuario usuario = criarUsuario("Ana Silva", cpfUnico());
+        usuario.setEmail("ana.silva@example.com");
+        usuario = usuarioRepository.save(usuario);
+
+        Usuario outroUsuario = criarUsuario("João Souza", cpfUnico());
+        outroUsuario.setEmail("joao.souza@example.com");
+        usuarioRepository.save(outroUsuario);
+
+        Page<Usuario> paginaNome = usuarioRepository.buscarPorAtivoENomeOuEmail(
+                true,
+                "ana",
+                PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id"))
+        );
+        Page<Usuario> paginaEmail = usuarioRepository.buscarPorAtivoENomeOuEmail(
+                true,
+                "ana.silva",
+                PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id"))
+        );
+
+        assertEquals(List.of(usuario.getId()),
+                paginaNome.getContent().stream().map(Usuario::getId).toList());
+        assertEquals(List.of(usuario.getId()),
+                paginaEmail.getContent().stream().map(Usuario::getId).toList());
+    }
+
     private Usuario criarUsuario(String identificador, String cpf) {
         Usuario usuario = new Usuario();
         usuario.setNome("Usuário " + identificador);

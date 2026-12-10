@@ -1,8 +1,11 @@
 package com.example.cadastro.controller;
 
 import com.example.cadastro.dto.ExemplarResumo;
+import com.example.cadastro.dto.PaginaExemplaresResposta;
 import com.example.cadastro.entities.Exemplar;
 import com.example.cadastro.service.ExemplarService;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -45,9 +48,96 @@ public class ExemplarController {
         return exemplarService.listarTodosDisponiveis();
     }
 
+    @GetMapping("/exemplares/disponiveis/pagina")
+    public PaginaExemplaresResposta listarTodosExemplaresDisponiveisPaginado(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        validarPaginacao(page, size);
+        return PaginaExemplaresResposta.de(
+                exemplarService.listarTodosDisponiveisPaginado(
+                        PageRequest.of(page, size, Sort.unsorted())
+                )
+        );
+    }
+
     @GetMapping("/{livroId}/exemplares/resumo")
     public List<ExemplarResumo> listarResumoExemplaresAtivos(@PathVariable Long livroId) {
         return exemplarService.listarResumoAtivosPorLivro(livroId);
+    }
+
+    @GetMapping("/{livroId}/exemplares/resumo/pagina")
+    public PaginaExemplaresResposta listarResumoExemplaresAtivosPaginado(
+            @PathVariable Long livroId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q
+    ) {
+        validarPaginacao(page, size);
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        String termo = q.trim();
+
+        if (termo.isEmpty()) {
+            return PaginaExemplaresResposta.de(
+                    exemplarService.listarResumoAtivosPorLivroPaginado(
+                            livroId,
+                            pageable
+                    )
+            );
+        }
+
+        return PaginaExemplaresResposta.de(
+                exemplarService.buscarResumoAtivosPorLivroPaginado(
+                        livroId,
+                        termo,
+                        pageable
+                )
+        );
+    }
+
+    @GetMapping("/{livroId}/exemplares/inativos/pagina")
+    public PaginaExemplaresResposta listarExemplaresInativosPaginados(
+            @PathVariable Long livroId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q
+    ) {
+        validarPaginacao(page, size);
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        String termo = q.trim();
+
+        if (termo.isEmpty()) {
+            return PaginaExemplaresResposta.de(
+                    exemplarService.listarInativosPorLivroPaginado(
+                            livroId,
+                            pageable
+                    )
+            );
+        }
+
+        return PaginaExemplaresResposta.de(
+                exemplarService.buscarInativosPorLivroPaginado(
+                        livroId,
+                        termo,
+                        pageable
+                )
+        );
+    }
+
+    private void validarPaginacao(int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "A página deve ser não negativa e o tamanho deve estar entre 1 e 100"
+            );
+        }
     }
 
     @PatchMapping("/{livroId}/exemplares/{exemplarId}/desativacao")

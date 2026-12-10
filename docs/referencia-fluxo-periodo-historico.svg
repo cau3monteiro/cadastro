@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Fluxo de filtro por período no histórico</title>
+  <desc id="descricao">Diagrama do filtro por data inicial e final no histórico paginado de empréstimos.</desc>
+  <rect width="1200" height="700" fill="#f3f6f4"/>
+  <rect width="1200" height="112" fill="#176b57"/>
+  <text x="72" y="48" fill="#bfe0d2" font-family="Arial" font-size="14" font-weight="700">HISTÓRICO DE EMPRÉSTIMOS</text>
+  <text x="72" y="86" fill="#fff" font-family="Arial" font-size="28" font-weight="700">Filtro combinado por período</text>
+
+  <g font-family="Arial">
+    <rect x="72" y="150" width="250" height="250" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <circle cx="112" cy="190" r="20" fill="#e6f3ec"/>
+    <text x="106" y="196" fill="#176b57" font-size="16" font-weight="700">1</text>
+    <text x="112" y="232" fill="#20302b" font-size="18" font-weight="700">Escolher período</text>
+    <text x="112" y="272" fill="#60716b" font-size="14">Data inicial e data final</text>
+    <text x="112" y="296" fill="#60716b" font-size="14">opcionais no mesmo filtro.</text>
+    <rect x="112" y="320" width="170" height="38" rx="8" fill="#f7faf8" stroke="#dce7e2"/>
+    <text x="126" y="344" fill="#315b48" font-size="13" font-weight="700">15/01 — 31/01</text>
+
+    <path d="M322 275H365" stroke="#3b8067" stroke-width="3" marker-end="url(#seta)"/>
+
+    <rect x="365" y="150" width="250" height="250" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <circle cx="405" cy="190" r="20" fill="#e6f3ec"/>
+    <text x="399" y="196" fill="#176b57" font-size="16" font-weight="700">2</text>
+    <text x="405" y="232" fill="#20302b" font-size="18" font-weight="700">Validar intervalo</text>
+    <text x="405" y="272" fill="#60716b" font-size="14">Interface e API impedem</text>
+    <text x="405" y="296" fill="#60716b" font-size="14">data inicial posterior</text>
+    <text x="405" y="320" fill="#60716b" font-size="14">à data final.</text>
+    <rect x="405" y="342" width="170" height="38" rx="8" fill="#fff4f0" stroke="#e5c1b5"/>
+    <text x="420" y="366" fill="#9b4935" font-size="12" font-weight="700">Intervalo inválido</text>
+
+    <path d="M615 275H658" stroke="#3b8067" stroke-width="3" marker-end="url(#seta)"/>
+
+    <rect x="658" y="150" width="470" height="250" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <circle cx="698" cy="190" r="20" fill="#e6f3ec"/>
+    <text x="692" y="196" fill="#176b57" font-size="16" font-weight="700">3</text>
+    <text x="738" y="232" fill="#20302b" font-size="18" font-weight="700">Consultar página</text>
+    <text x="698" y="272" fill="#60716b" font-size="14">Usuário, situação, busca textual</text>
+    <text x="698" y="296" fill="#60716b" font-size="14">e período são combinados no banco.</text>
+    <rect x="698" y="318" width="390" height="54" rx="9" fill="#eef6f1" stroke="#cfe1d7"/>
+    <text x="716" y="350" fill="#315b48" font-family="monospace" font-size="13">dataEmprestimo BETWEEN início e fim</text>
+
+    <rect x="72" y="438" width="1056" height="170" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <text x="112" y="482" fill="#20302b" font-size="18" font-weight="700">Resultado paginado</text>
+    <rect x="112" y="502" width="976" height="54" rx="9" fill="#f7faf8" stroke="#dce7e2"/>
+    <text x="132" y="535" fill="#315b48" font-size="14" font-weight="700">Página 1 de 2 · 25 empréstimos encontrados no período</text>
+    <text x="112" y="586" fill="#60716b" font-size="14">Limpar busca remove termo e datas, mantendo usuário e situação selecionados.</text>
+  </g>
+  <defs>
+    <marker id="seta" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3b8067"/>
+    </marker>
+  </defs>
+</svg>

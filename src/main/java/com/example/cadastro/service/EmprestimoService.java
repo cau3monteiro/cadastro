@@ -49,20 +49,56 @@ public class EmprestimoService {
             SituacaoEmprestimo situacao,
             Pageable pageable
     ) {
-        if (usuarioId != null && situacao != null) {
-            return emprestimoRepository.findByUsuarioIdAndSituacao(
-                    usuarioId,
-                    situacao,
-                    pageable
-            );
-        }
-        if (usuarioId != null) {
-            return emprestimoRepository.findByUsuarioId(usuarioId, pageable);
-        }
-        if (situacao != null) {
-            return emprestimoRepository.findBySituacao(situacao, pageable);
-        }
-        return emprestimoRepository.findAll(pageable);
+        return emprestimoRepository.buscarHistorico(
+                usuarioId,
+                situacao,
+                null,
+                null,
+                null,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarHistorico(
+            Long usuarioId,
+            SituacaoEmprestimo situacao,
+            String termo,
+            Pageable pageable
+    ) {
+        String termoNormalizado = termo == null || termo.isBlank()
+                ? null
+                : termo.trim();
+        return emprestimoRepository.buscarHistorico(
+                usuarioId,
+                situacao,
+                termoNormalizado,
+                null,
+                null,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarHistorico(
+            Long usuarioId,
+            SituacaoEmprestimo situacao,
+            String termo,
+            LocalDate dataInicio,
+            LocalDate dataFim,
+            Pageable pageable
+    ) {
+        String termoNormalizado = termo == null || termo.isBlank()
+                ? null
+                : termo.trim();
+        return emprestimoRepository.buscarHistorico(
+                usuarioId,
+                situacao,
+                termoNormalizado,
+                dataInicio,
+                dataFim,
+                pageable
+        );
     }
 
     @Transactional(readOnly = true)
@@ -73,6 +109,37 @@ public class EmprestimoService {
     @Transactional(readOnly = true)
     public Page<Emprestimo> buscarAtivos(Pageable pageable) {
         return emprestimoRepository.findBySituacao(SituacaoEmprestimo.ATIVO, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarAtivos(String termo, Pageable pageable) {
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return emprestimoRepository.buscarAtivos(
+                SituacaoEmprestimo.ATIVO,
+                termoNormalizado,
+                null,
+                null,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarAtivos(
+            String termo,
+            LocalDate dataInicio,
+            LocalDate dataFim,
+            Pageable pageable
+    ) {
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return emprestimoRepository.buscarAtivos(
+                SituacaoEmprestimo.ATIVO,
+                termoNormalizado,
+                dataInicio,
+                dataFim,
+                pageable
+        );
     }
 
     @Transactional(readOnly = true)
@@ -87,6 +154,42 @@ public class EmprestimoService {
         return emprestimoRepository.findBySituacaoAndDataPrevistaDevolucaoBefore(
                 SituacaoEmprestimo.ATIVO,
                 LocalDate.now(),
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarAtrasados(
+            String termo,
+            Pageable pageable
+    ) {
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return emprestimoRepository.buscarAtrasados(
+                SituacaoEmprestimo.ATIVO,
+                LocalDate.now(),
+                termoNormalizado,
+                null,
+                null,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarAtrasados(
+            String termo,
+            LocalDate dataPrevistaInicio,
+            LocalDate dataPrevistaFim,
+            Pageable pageable
+    ) {
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return emprestimoRepository.buscarAtrasados(
+                SituacaoEmprestimo.ATIVO,
+                LocalDate.now(),
+                termoNormalizado,
+                dataPrevistaInicio,
+                dataPrevistaFim,
                 pageable
         );
     }
@@ -107,6 +210,50 @@ public class EmprestimoService {
         }
 
         return emprestimoRepository.findByUsuarioId(usuarioId, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarPorUsuario(
+            Long usuarioId,
+            String termo,
+            Pageable pageable
+    ) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new EntityNotFoundException("Usuário não encontrado");
+        }
+
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return emprestimoRepository.buscarPorUsuario(
+                usuarioId,
+                termoNormalizado,
+                null,
+                null,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarPorUsuario(
+            Long usuarioId,
+            String termo,
+            LocalDate dataInicio,
+            LocalDate dataFim,
+            Pageable pageable
+    ) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new EntityNotFoundException("Usuário não encontrado");
+        }
+
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return emprestimoRepository.buscarPorUsuario(
+                usuarioId,
+                termoNormalizado,
+                dataInicio,
+                dataFim,
+                pageable
+        );
     }
 
     @Transactional(readOnly = true)
@@ -135,6 +282,54 @@ public class EmprestimoService {
                 usuarioId,
                 SituacaoEmprestimo.ATIVO,
                 LocalDate.now(),
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarEmprestimosAtrasadosPorUsuario(
+            Long usuarioId,
+            String termo,
+            Pageable pageable
+    ) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new EntityNotFoundException("Usuário não encontrado");
+        }
+
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return emprestimoRepository.buscarAtrasadosPorUsuario(
+                usuarioId,
+                SituacaoEmprestimo.ATIVO,
+                LocalDate.now(),
+                termoNormalizado,
+                null,
+                null,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> buscarEmprestimosAtrasadosPorUsuario(
+            Long usuarioId,
+            String termo,
+            LocalDate dataPrevistaInicio,
+            LocalDate dataPrevistaFim,
+            Pageable pageable
+    ) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new EntityNotFoundException("Usuário não encontrado");
+        }
+
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return emprestimoRepository.buscarAtrasadosPorUsuario(
+                usuarioId,
+                SituacaoEmprestimo.ATIVO,
+                LocalDate.now(),
+                termoNormalizado,
+                dataPrevistaInicio,
+                dataPrevistaFim,
                 pageable
         );
     }

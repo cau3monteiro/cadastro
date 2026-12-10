@@ -96,6 +96,12 @@
             </form>
 
             <h3>Usuários cadastrados</h3>
+            <form id="form-buscar-usuarios">
+                <label for="busca-usuarios">Buscar por nome ou e-mail</label>
+                <input id="busca-usuarios" type="search" autocomplete="off">
+                <button type="submit">Buscar</button>
+                <button id="limpar-busca-usuarios" type="button">Limpar</button>
+            </form>
             <ul id="lista-usuarios"></ul>
             <div id="paginacao-usuarios" class="paginacao-usuarios"
                  role="group" aria-label="Paginação dos usuários cadastrados" hidden>
@@ -156,6 +162,12 @@
             </form>
 
             <h3>Livros cadastrados</h3>
+            <form id="form-buscar-livros">
+                <label for="busca-livros">Buscar por nome do livro</label>
+                <input id="busca-livros" type="search" autocomplete="off">
+                <button type="submit">Buscar</button>
+                <button id="limpar-busca-livros" type="button">Limpar</button>
+            </form>
             <ul id="lista-livros" hidden></ul>
             <div id="paginacao-livros" class="paginacao-livros"
                  role="group" aria-label="Paginação dos livros cadastrados" hidden>
@@ -194,11 +206,38 @@
 
                 <label for="exemplar-emprestimo">Exemplar disponível</label>
                 <select id="exemplar-emprestimo" name="exemplarId" required></select>
+                <div id="paginacao-exemplares-disponiveis"
+                     role="group"
+                     aria-label="Paginação dos exemplares disponíveis"
+                     hidden>
+                    <button id="pagina-anterior-exemplares-disponiveis" type="button" disabled>
+                        Anterior
+                    </button>
+                    <span id="pagina-atual-exemplares-disponiveis" aria-live="polite"></span>
+                    <button id="proxima-pagina-exemplares-disponiveis" type="button" disabled>
+                        Próxima
+                    </button>
+                </div>
 
                 <button type="submit">Registrar empréstimo</button>
             </form>
 
             <h3>Empréstimos ativos</h3>
+            <form id="form-buscar-emprestimos-ativos">
+                <label for="busca-emprestimos-ativos">Buscar empréstimos ativos</label>
+                <input id="busca-emprestimos-ativos"
+                       type="search"
+                       placeholder="Usuário, livro ou patrimônio"
+                       autocomplete="off">
+                <label for="data-inicio-ativos">Emprestado de</label>
+                <input id="data-inicio-ativos" type="date">
+                <label for="data-fim-ativos">Emprestado até</label>
+                <input id="data-fim-ativos" type="date">
+                <button type="submit">Buscar</button>
+                <button id="limpar-busca-emprestimos-ativos" type="button">
+                    Limpar
+                </button>
+            </form>
             <ul id="lista-emprestimos"></ul>
             <div id="paginacao-emprestimos-ativos"
                  aria-label="Paginação dos empréstimos ativos" hidden>
@@ -231,6 +270,25 @@
                         <option value="RENOVADO">Renovados</option>
                     </select>
                 </div>
+                <div>
+                    <label for="data-inicio-historico">Emprestado de</label>
+                    <input id="data-inicio-historico" type="date">
+                    <label for="data-fim-historico">Emprestado até</label>
+                    <input id="data-fim-historico" type="date">
+                </div>
+                <form id="form-buscar-historico-emprestimos">
+                    <label for="busca-historico-emprestimos">
+                        Buscar no histórico
+                    </label>
+                    <input id="busca-historico-emprestimos"
+                           type="search"
+                           placeholder="Usuário, livro ou patrimônio"
+                           autocomplete="off">
+                    <button type="submit">Buscar</button>
+                    <button id="limpar-busca-historico-emprestimos" type="button">
+                        Limpar
+                    </button>
+                </form>
             </div>
             <div class="paginacao-historico" aria-label="Paginação do histórico" hidden>
                 <button id="pagina-anterior-historico" type="button" disabled>
@@ -248,6 +306,19 @@
             <p id="mensagem-multas" role="status" aria-live="polite" hidden></p>
 
             <h3>Empréstimos atrasados</h3>
+            <form id="form-buscar-atrasados">
+                <label for="busca-atrasados">Buscar atrasados</label>
+                <input id="busca-atrasados"
+                       type="search"
+                       placeholder="Usuário, livro ou patrimônio"
+                       autocomplete="off">
+                <label for="data-prevista-inicio-atrasados">Devolução prevista de</label>
+                <input id="data-prevista-inicio-atrasados" type="date">
+                <label for="data-prevista-fim-atrasados">Devolução prevista até</label>
+                <input id="data-prevista-fim-atrasados" type="date">
+                <button type="submit">Buscar</button>
+                <button id="limpar-busca-atrasados" type="button">Limpar</button>
+            </form>
             <ul id="lista-emprestimos-atrasados"></ul>
             <div id="paginacao-atrasados" aria-label="Paginação dos empréstimos atrasados" hidden>
                 <button id="pagina-anterior-atrasados" type="button" disabled>
@@ -268,6 +339,16 @@
             <ul id="lista-multas"></ul>
 
             <h3>Pagamentos registrados</h3>
+            <form id="form-buscar-pagamentos">
+                <label for="busca-pagamentos">Buscar por livro ou patrimônio</label>
+                <input id="busca-pagamentos" type="search" autocomplete="off">
+                <label for="data-inicio-pagamentos">Pago de</label>
+                <input id="data-inicio-pagamentos" type="date">
+                <label for="data-fim-pagamentos">Pago até</label>
+                <input id="data-fim-pagamentos" type="date">
+                <button type="submit">Buscar</button>
+                <button id="limpar-busca-pagamentos" type="button">Limpar</button>
+            </form>
             <ul id="lista-pagamentos"></ul>
             <div id="paginacao-pagamentos" aria-label="Paginação dos pagamentos" hidden>
                 <button id="pagina-anterior-pagamentos" type="button" disabled>

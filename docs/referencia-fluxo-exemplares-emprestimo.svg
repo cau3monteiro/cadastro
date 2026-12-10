@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Fluxo paginado de exemplares disponíveis</title>
+  <desc id="descricao">Diagrama visual da consulta de exemplares disponíveis para o formulário de empréstimo.</desc>
+  <rect width="1200" height="680" fill="#f3f6f4"/>
+  <rect width="1200" height="112" fill="#176b57"/>
+  <text x="72" y="48" fill="#bfe0d2" font-family="Arial" font-size="14" font-weight="700">EMPRÉSTIMOS</text>
+  <text x="72" y="86" fill="#fff" font-family="Arial" font-size="28" font-weight="700">Seleção paginada de exemplar disponível</text>
+
+  <g font-family="Arial">
+    <rect x="72" y="170" width="240" height="220" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <circle cx="112" cy="210" r="20" fill="#e6f3ec"/>
+    <text x="106" y="216" fill="#176b57" font-size="16" font-weight="700">1</text>
+    <text x="112" y="250" fill="#20302b" font-size="18" font-weight="700">Abrir empréstimos</text>
+    <text x="112" y="288" fill="#60716b" font-size="14">A interface solicita</text>
+    <text x="112" y="312" fill="#60716b" font-size="14">usuários e a página 0</text>
+    <text x="112" y="336" fill="#60716b" font-size="14">dos exemplares disponíveis.</text>
+
+    <path d="M312 280H360" stroke="#3b8067" stroke-width="3" marker-end="url(#seta)"/>
+
+    <rect x="360" y="170" width="240" height="220" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <circle cx="400" cy="210" r="20" fill="#e6f3ec"/>
+    <text x="394" y="216" fill="#176b57" font-size="16" font-weight="700">2</text>
+    <text x="400" y="250" fill="#20302b" font-size="18" font-weight="700">Servidor filtra</text>
+    <text x="400" y="288" fill="#60716b" font-size="14">Somente livros ativos,</text>
+    <text x="400" y="312" fill="#60716b" font-size="14">exemplares ativos e sem</text>
+    <text x="400" y="336" fill="#60716b" font-size="14">empréstimo ativo.</text>
+
+    <path d="M600 280H648" stroke="#3b8067" stroke-width="3" marker-end="url(#seta)"/>
+
+    <rect x="648" y="170" width="480" height="220" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <circle cx="688" cy="210" r="20" fill="#e6f3ec"/>
+    <text x="682" y="216" fill="#176b57" font-size="16" font-weight="700">3</text>
+    <text x="728" y="250" fill="#20302b" font-size="18" font-weight="700">Resposta paginada</text>
+    <text x="688" y="288" fill="#60716b" font-size="14">Até 20 opções por página, com metadados</text>
+    <text x="688" y="312" fill="#60716b" font-size="14">number, totalPages, first e last.</text>
+    <rect x="688" y="332" width="390" height="38" rx="8" fill="#f7faf8" stroke="#dce7e2"/>
+    <text x="706" y="357" fill="#315b48" font-size="13" font-weight="700">O Hobbit — patrimônio EX-031</text>
+
+    <rect x="72" y="438" width="1056" height="174" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <text x="112" y="482" fill="#20302b" font-size="18" font-weight="700">Navegação no seletor</text>
+    <rect x="112" y="508" width="118" height="42" rx="8" fill="#eef2ef" stroke="#d5ded9"/>
+    <text x="137" y="535" fill="#98a39e" font-size="14" font-weight="700">Anterior</text>
+    <text x="500" y="535" fill="#60716b" font-size="14" font-weight="700">Página 1 de 4</text>
+    <rect x="990" y="508" width="118" height="42" rx="8" fill="#176b57"/>
+    <text x="1021" y="535" fill="#fff" font-size="14" font-weight="700">Próxima</text>
+    <text x="112" y="588" fill="#60716b" font-size="14">Após devolver ou renovar, o formulário recarrega a página atual para refletir a disponibilidade.</text>
+  </g>
+  <defs>
+    <marker id="seta" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3b8067"/>
+    </marker>
+  </defs>
+</svg>

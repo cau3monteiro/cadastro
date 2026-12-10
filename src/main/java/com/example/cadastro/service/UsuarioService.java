@@ -35,6 +35,19 @@ public class UsuarioService {
         return usuarioRepository.findByAtivo(ativo, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<Usuario> buscarPaginado(
+            boolean ativo,
+            String termo,
+            Pageable pageable
+    ) {
+        return usuarioRepository.buscarPorAtivoENomeOuEmail(
+                ativo,
+                termo,
+                pageable
+        );
+    }
+
     @Transactional
     public Usuario criar(Usuario usuario) {
         if (usuarioRepository.existsByCpf(usuario.getCpf())) {

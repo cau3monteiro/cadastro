@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -37,6 +38,49 @@ public interface PagamentoMultaRepository extends JpaRepository<PagamentoMulta, 
     )
     Page<PagamentoMultaResumo> buscarResumoPorUsuario(
             @Param("usuarioId") Long usuarioId,
+            Pageable pageable
+    );
+
+    @Query(
+            value = """
+                    select new com.example.cadastro.dto.PagamentoMultaResumo(
+                        p.id,
+                        p.valor,
+                        p.dataPagamento,
+                        p.emprestimo.id
+                    )
+                    from PagamentoMulta p
+                    where p.emprestimo.usuario.id = :usuarioId
+                      and (
+                          :termo is null
+                          or lower(p.emprestimo.exemplar.livro.nome)
+                              like lower(concat('%', :termo, '%'))
+                          or lower(p.emprestimo.exemplar.codigoPatrimonio)
+                              like lower(concat('%', :termo, '%'))
+                      )
+                      and (:dataInicio is null or p.dataPagamento >= :dataInicio)
+                      and (:dataFim is null or p.dataPagamento <= :dataFim)
+                    """,
+            countQuery = """
+                    select count(p)
+                    from PagamentoMulta p
+                    where p.emprestimo.usuario.id = :usuarioId
+                      and (
+                          :termo is null
+                          or lower(p.emprestimo.exemplar.livro.nome)
+                              like lower(concat('%', :termo, '%'))
+                          or lower(p.emprestimo.exemplar.codigoPatrimonio)
+                              like lower(concat('%', :termo, '%'))
+                      )
+                      and (:dataInicio is null or p.dataPagamento >= :dataInicio)
+                      and (:dataFim is null or p.dataPagamento <= :dataFim)
+                    """
+    )
+    Page<PagamentoMultaResumo> buscarResumoPorUsuario(
+            @Param("usuarioId") Long usuarioId,
+            @Param("termo") String termo,
+            @Param("dataInicio") LocalDate dataInicio,
+            @Param("dataFim") LocalDate dataFim,
             Pageable pageable
     );
 

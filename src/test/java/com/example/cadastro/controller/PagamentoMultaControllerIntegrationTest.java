@@ -92,6 +92,40 @@ class PagamentoMultaControllerIntegrationTest {
     }
 
     @Test
+    void deveBuscarPagamentosDoUsuarioPorLivroOuPatrimonio() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = new Usuario();
+        usuario.setNome("Pagador " + sufixo);
+        usuario.setEmail("pagador-" + sufixo + "@example.com");
+        usuario.setCpf(sufixo);
+        usuario = usuarioRepository.save(usuario);
+
+        Emprestimo emprestimo = criarEmprestimo(usuario, sufixo, "BUSCA", 10);
+        registrarPagamento(emprestimo, "4.00");
+
+        mockMvc.perform(get(
+                        "/usuarios/{usuarioId}/pagamentos/historico",
+                        usuario.getId()
+                )
+                        .param("q", "livro busca")
+                        .param("size", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        mockMvc.perform(get(
+                        "/usuarios/{usuarioId}/pagamentos/historico",
+                        usuario.getId()
+                )
+                        .param("q", "resumo-busca"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
     void deveConsultarResumoDeMultasComSaldosAgrupadosPorEmprestimo() throws Exception {
         String sufixo = Long.toString(
                 ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
@@ -127,6 +161,44 @@ class PagamentoMultaControllerIntegrationTest {
                         "$.saldosPorEmprestimo[?(@.emprestimoId == " +
                                 segundo.getId() + ")].codigoPatrimonio"
                 ).value("RESUMO-B-" + sufixo));
+    }
+
+    @Test
+    void deveFiltrarPagamentosPorPeriodoInclusivo() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = new Usuario();
+        usuario.setNome("Periodo " + sufixo);
+        usuario.setEmail("periodo-" + sufixo + "@example.com");
+        usuario.setCpf(sufixo);
+        usuario = usuarioRepository.save(usuario);
+
+        Emprestimo emprestimo = criarEmprestimo(usuario, sufixo, "PERIODO", 30);
+        registrarPagamento(emprestimo, "1.00", LocalDate.of(2026, 1, 10));
+        registrarPagamento(emprestimo, "2.00", LocalDate.of(2026, 1, 20));
+        registrarPagamento(emprestimo, "3.00", LocalDate.of(2026, 2, 10));
+
+        mockMvc.perform(get(
+                        "/usuarios/{usuarioId}/pagamentos/historico",
+                        usuario.getId()
+                )
+                        .param("dataInicio", "2026-01-20")
+                        .param("dataFim", "2026-02-10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.totalElements").value(2));
+
+        mockMvc.perform(get(
+                        "/usuarios/{usuarioId}/pagamentos/historico",
+                        usuario.getId()
+                )
+                        .param("dataInicio", "2026-02-10")
+                        .param("dataFim", "2026-01-20"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A data inicial não pode ser posterior à data final"
+                ));
     }
 
     @Test

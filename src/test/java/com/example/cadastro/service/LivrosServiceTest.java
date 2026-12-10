@@ -52,6 +52,26 @@ class LivrosServiceTest {
     }
 
     @Test
+    void deveDelegarBuscaPaginadaAoRepositorio() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id"));
+        Page<LivrosModel> pagina = new PageImpl<>(List.of(), pageable, 0);
+        when(livrosRepository.buscarPorAtivoENome(true, "hobbit", pageable))
+                .thenReturn(pagina);
+
+        LivrosService livrosService = new LivrosService(
+                livrosRepository,
+                emprestimoRepository,
+                exemplarRepository
+        );
+        Page<LivrosModel> resultado =
+                livrosService.buscarPaginado(true, "hobbit", pageable);
+
+        assertSame(pagina, resultado);
+        verify(livrosRepository)
+                .buscarPorAtivoENome(true, "hobbit", pageable);
+    }
+
+    @Test
     void naoDeveDesativarLivroComEmprestimosAtivos() {
         Long livroId = 12L;
         LivrosModel livro = new LivrosModel();

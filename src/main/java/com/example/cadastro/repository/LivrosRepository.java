@@ -40,6 +40,19 @@ public interface LivrosRepository
     List<LivrosModel> findByAtivoTrue();
     List<LivrosModel> findByAtivoFalse();
     Page<LivrosModel> findByAtivo(boolean ativo, Pageable pageable);
+
+    @Query("""
+            select livro
+            from LivrosModel livro
+            where livro.ativo = :ativo
+              and lower(livro.nome) like lower(concat('%', :termo, '%'))
+            """)
+    Page<LivrosModel> buscarPorAtivoENome(
+            @Param("ativo") boolean ativo,
+            @Param("termo") String termo,
+            Pageable pageable
+    );
+
     long countByAtivoTrue();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

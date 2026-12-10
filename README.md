@@ -88,6 +88,7 @@ Todos os endpoints usam JSON, exceto os parâmetros indicados na URL.
 |---|---|---|
 | `GET` | `/usuarios` | Lista usuários |
 | `GET` | `/usuarios/inativos` | Lista usuários desativados |
+| `GET` | `/usuarios/pagina?ativo=true&page=0&size=20&q=ana` | Lista usuários ativos ou inativos com paginação e busca opcional por nome ou e-mail |
 | `GET` | `/usuarios/{id}` | Busca um usuário |
 | `POST` | `/usuarios` | Cadastra um usuário |
 | `PUT` | `/usuarios/{id}` | Atualiza nome, e-mail e CPF |
@@ -117,6 +118,7 @@ Exemplo de cadastro:
 | `GET` | `/livros` | Lista livros ativos |
 | `GET` | `/livros/disponiveis` | Lista livros com exemplar disponível |
 | `GET` | `/livros/inativos` | Lista livros desativados |
+| `GET` | `/livros/pagina?ativo=true&page=0&size=20&q=Hobbit` | Lista livros ativos ou inativos de forma paginada; `q` faz busca opcional por nome e tamanho máximo: 100 |
 | `POST` | `/livros` | Cadastra um livro |
 | `PATCH` | `/livros/{livroId}/desativacao` | Desativa um livro |
 | `PATCH` | `/livros/{livroId}/ativacao` | Reativa um livro |
@@ -137,8 +139,11 @@ Exemplo de cadastro:
 | `POST` | `/livros/{livroId}/exemplares?codigoPatrimonio={codigo}` | Cadastra um exemplar para o livro |
 | `GET` | `/livros/{livroId}/exemplares/ativos` | Lista exemplares ativos |
 | `GET` | `/livros/{livroId}/exemplares/inativos` | Lista exemplares desativados |
+| `GET` | `/livros/{livroId}/exemplares/resumo/pagina?page=0&size=20&q=EX-` | Lista exemplares ativos paginados com disponibilidade; `q` faz busca opcional por código patrimonial |
+| `GET` | `/livros/{livroId}/exemplares/inativos/pagina?page=0&size=20&q=EX-` | Lista exemplares inativos paginados; `q` faz busca opcional por código patrimonial |
 | `GET` | `/livros/{livroId}/exemplares/disponiveis` | Lista exemplares disponíveis para empréstimo |
 | `GET` | `/livros/exemplares/disponiveis` | Lista em lote os exemplares disponíveis de todos os livros ativos |
+| `GET` | `/livros/exemplares/disponiveis/pagina?page=0&size=20` | Lista em lote os exemplares disponíveis de forma paginada; tamanho máximo: 100 |
 | `GET` | `/livros/{livroId}/exemplares/resumo` | Lista exemplares ativos com indicador de disponibilidade |
 | `PATCH` | `/livros/{livroId}/exemplares/{exemplarId}/desativacao` | Desativa um exemplar que não esteja emprestado |
 | `PATCH` | `/livros/{livroId}/exemplares/{exemplarId}/ativacao` | Reativa um exemplar |
@@ -148,15 +153,15 @@ Exemplo de cadastro:
 | Método | Caminho | Ação |
 |---|---|---|
 | `GET` | `/emprestimos` | Lista todos os empréstimos |
-| `GET` | `/emprestimos/historico?page=0&size=20` | Lista o histórico paginado, ordenado do mais recente para o mais antigo; aceita filtros opcionais `usuarioId` e `situacao` (tamanho máximo: 100) |
+| `GET` | `/emprestimos/historico?page=0&size=20&q=termo&usuarioId=1&situacao=ATIVO&dataInicio=2026-01-01&dataFim=2026-01-31` | Lista o histórico paginado, ordenado do mais recente para o mais antigo; aceita busca opcional por usuário, livro ou patrimônio e filtros `usuarioId`, `situacao`, `dataInicio` e `dataFim` (tamanho máximo: 100) |
 | `GET` | `/emprestimos/ativos` | Lista empréstimos ativos |
-| `GET` | `/emprestimos/ativos/pagina?page=0&size=20` | Lista empréstimos ativos paginados, do mais recente para o mais antigo (tamanho máximo: 100) |
+| `GET` | `/emprestimos/ativos/pagina?page=0&size=20&q=termo&dataInicio=2026-01-01&dataFim=2026-01-31` | Lista empréstimos ativos paginados, do mais recente para o mais antigo; aceita busca por usuário, livro ou patrimônio e período inclusivo da data do empréstimo (tamanho máximo: 100) |
 | `GET` | `/emprestimos/atrasados` | Lista empréstimos ativos em atraso |
-| `GET` | `/emprestimos/atrasados/pagina?page=0&size=20` | Lista empréstimos atrasados paginados por data prevista e ID; tamanho máximo: 100 |
+| `GET` | `/emprestimos/atrasados/pagina?page=0&size=20&q=termo&dataPrevistaInicio=2026-01-01&dataPrevistaFim=2026-01-31` | Lista empréstimos atrasados paginados por data prevista e ID; aceita busca por usuário, livro ou patrimônio e período inclusivo da devolução prevista; tamanho máximo: 100 |
 | `GET` | `/emprestimos/usuario/{usuarioId}` | Lista empréstimos de um usuário |
-| `GET` | `/emprestimos/usuario/{usuarioId}/pagina?page=0&size=20` | Lista empréstimos de um usuário paginados do mais recente para o mais antigo (tamanho máximo: 100) |
+| `GET` | `/emprestimos/usuario/{usuarioId}/pagina?page=0&size=20&q=termo&dataInicio=2026-01-01&dataFim=2026-01-31` | Lista empréstimos de um usuário paginados do mais recente para o mais antigo; aceita busca por livro ou patrimônio e período inclusivo da data do empréstimo (tamanho máximo: 100) |
 | `GET` | `/emprestimos/usuario/{usuarioId}/atrasados` | Lista empréstimos em atraso de um usuário |
-| `GET` | `/emprestimos/usuario/{usuarioId}/atrasados/pagina?page=0&size=20` | Lista empréstimos em atraso de um usuário paginados por data prevista e ID (tamanho máximo: 100) |
+| `GET` | `/emprestimos/usuario/{usuarioId}/atrasados/pagina?page=0&size=20&q=termo&dataPrevistaInicio=2026-01-01&dataPrevistaFim=2026-01-31` | Lista empréstimos em atraso de um usuário paginados por data prevista e ID; aceita busca por livro ou patrimônio e período inclusivo da devolução prevista (tamanho máximo: 100) |
 | `GET` | `/emprestimos/usuario/{usuarioId}/multa-total` | Consulta a multa total calculada para os empréstimos do usuário |
 | `POST` | `/emprestimos?exemplarId={exemplarId}&usuarioId={usuarioId}` | Empresta um exemplar |
 | `POST` | `/emprestimos/{emprestimoId}/devolucao` | Registra a devolução |
@@ -177,7 +182,7 @@ Os pagamentos são associados a um empréstimo. A data deve ser enviada no forma
 | `GET` | `/emprestimos/{emprestimoId}/pagamentos` | Lista pagamentos do empréstimo, ordenados por data |
 | `GET` | `/emprestimos/{emprestimoId}/pagamentos/saldo` | Consulta o saldo da multa do empréstimo |
 | `POST` | `/emprestimos/{emprestimoId}/pagamentos?valorPago={valor}&dataDePagamento={data}` | Registra um pagamento de multa |
-| `GET` | `/usuarios/{usuarioId}/pagamentos/historico?page=0&size=20` | Lista pagamentos do usuário paginados por data e ID; tamanho máximo: 100 |
+| `GET` | `/usuarios/{usuarioId}/pagamentos/historico?page=0&size=20&q=O%20Hobbit&dataInicio=2026-01-01&dataFim=2026-01-31` | Lista pagamentos do usuário paginados por data e ID; aceita busca por título ou patrimônio e período inclusivo pelas datas (tamanho máximo: 100) |
 
 Exemplo de pagamento de R$ 5,00:
 

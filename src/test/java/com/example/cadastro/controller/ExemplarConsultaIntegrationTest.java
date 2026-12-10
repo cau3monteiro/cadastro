@@ -71,6 +71,82 @@ class ExemplarConsultaIntegrationTest {
     }
 
     @Test
+    void devePaginarSomenteExemplaresDisponiveisDeLivrosAtivos() throws Exception {
+        String sufixo = novoSufixo();
+        Usuario usuario = criarUsuario(sufixo);
+        LivrosModel livroAtivo = criarLivro("Livro paginado " + sufixo, true);
+        Exemplar disponivel = criarExemplar(
+                livroAtivo,
+                "PAGINADO-DISPONIVEL-" + sufixo,
+                true
+        );
+        Exemplar emprestado = criarExemplar(
+                livroAtivo,
+                "PAGINADO-EMPRESTADO-" + sufixo,
+                true
+        );
+        emprestimoRepository.save(criarEmprestimo(emprestado, usuario));
+
+        LivrosModel livroInativo = criarLivro("Livro inativo " + sufixo, false);
+        criarExemplar(livroInativo, "PAGINADO-INATIVO-" + sufixo, true);
+
+        mockMvc.perform(get("/livros/exemplares/disponiveis/pagina")
+                        .param("page", "0")
+                        .param("size", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.id == " + disponivel.getId() + ")]")
+                        .exists())
+                .andExpect(jsonPath("$.content[?(@.id == " + emprestado.getId() + ")]")
+                        .doesNotExist())
+                .andExpect(jsonPath(
+                        "$.content[?(@.codigoPatrimonio == 'PAGINADO-INATIVO-" +
+                                sufixo + "')]"
+                ).doesNotExist())
+                .andExpect(jsonPath(
+                        "$.content[?(@.id == " + disponivel.getId() +
+                                ")].disponivel"
+                ).value(true));
+    }
+
+    @Test
+    void deveBuscarExemplaresAtivosEInativosPorCodigoPatrimonial() throws Exception {
+        String sufixo = novoSufixo();
+        LivrosModel livro = criarLivro("Livro busca exemplar " + sufixo, true);
+        Exemplar ativo = criarExemplar(
+                livro,
+                "EX-BUSCA-ATIVO-" + sufixo,
+                true
+        );
+        Exemplar inativo = criarExemplar(
+                livro,
+                "EX-BUSCA-INATIVO-" + sufixo,
+                false
+        );
+
+        mockMvc.perform(get(
+                        "/livros/{livroId}/exemplares/resumo/pagina",
+                        livro.getId()
+                )
+                        .param("q", "busca-ativo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.id == " + ativo.getId() + ")]")
+                        .exists())
+                .andExpect(jsonPath("$.content[?(@.id == " + inativo.getId() + ")]")
+                        .doesNotExist());
+
+        mockMvc.perform(get(
+                        "/livros/{livroId}/exemplares/inativos/pagina",
+                        livro.getId()
+                )
+                        .param("q", "busca-inativo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.id == " + inativo.getId() + ")]")
+                        .exists())
+                .andExpect(jsonPath("$.content[?(@.id == " + ativo.getId() + ")]")
+                        .doesNotExist());
+    }
+
+    @Test
     void deveRetornarDisponibilidadeDosExemplaresAtivosEmUmaConsulta() throws Exception {
         String sufixo = novoSufixo();
         Usuario usuario = criarUsuario(sufixo);

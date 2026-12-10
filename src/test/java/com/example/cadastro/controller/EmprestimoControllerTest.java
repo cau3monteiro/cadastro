@@ -181,6 +181,134 @@ class EmprestimoControllerTest {
     }
 
     @Test
+    void deveFiltrarEmprestimosPorUsuarioPorPeriodo() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = criarUsuario("usuario-periodo-" + sufixo, sufixo);
+
+        Emprestimo dentro = criarEmprestimo(usuario, sufixo, "PERIODO");
+        dentro.iniciar(
+                dentro.getExemplar(),
+                usuario,
+                LocalDate.of(2026, 1, 20)
+        );
+        emprestimoRepository.save(dentro);
+
+        Emprestimo fora = criarEmprestimo(usuario, sufixo, "FORA");
+        fora.iniciar(
+                fora.getExemplar(),
+                usuario,
+                LocalDate.of(2026, 2, 10)
+        );
+        emprestimoRepository.save(fora);
+
+        mockMvc.perform(get(
+                        "/emprestimos/usuario/{usuarioId}/pagina",
+                        usuario.getId()
+                )
+                        .param("dataInicio", "2026-01-15")
+                        .param("dataFim", "2026-01-31"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.id == " + dentro.getId() + ")]")
+                        .exists())
+                .andExpect(jsonPath("$.content[?(@.id == " + fora.getId() + ")]")
+                        .doesNotExist())
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        mockMvc.perform(get(
+                        "/emprestimos/usuario/{usuarioId}/pagina",
+                        usuario.getId()
+                )
+                        .param("dataInicio", "2026-02-10")
+                        .param("dataFim", "2026-01-31"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A data inicial não pode ser posterior à data final"
+                ));
+    }
+
+    @Test
+    void deveFiltrarHistoricoPorPeriodoDeEmprestimo() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = criarUsuario("periodo-" + sufixo, sufixo);
+        Emprestimo anterior = criarEmprestimo(usuario, sufixo, "ANTERIOR");
+        anterior.iniciar(
+                anterior.getExemplar(),
+                usuario,
+                LocalDate.of(2026, 1, 10)
+        );
+        emprestimoRepository.save(anterior);
+
+        Emprestimo dentroDoPeriodo = criarEmprestimo(usuario, sufixo, "PERIODO");
+        dentroDoPeriodo.iniciar(
+                dentroDoPeriodo.getExemplar(),
+                usuario,
+                LocalDate.of(2026, 1, 20)
+        );
+        emprestimoRepository.save(dentroDoPeriodo);
+
+        Emprestimo posterior = criarEmprestimo(usuario, sufixo, "POSTERIOR");
+        posterior.iniciar(
+                posterior.getExemplar(),
+                usuario,
+                LocalDate.of(2026, 2, 10)
+        );
+        emprestimoRepository.save(posterior);
+
+        mockMvc.perform(get("/emprestimos/historico")
+                        .param("dataInicio", "2026-01-15")
+                        .param("dataFim", "2026-01-31"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(dentroDoPeriodo.getId()))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        mockMvc.perform(get("/emprestimos/historico")
+                        .param("dataInicio", "2026-02-01")
+                        .param("dataFim", "2026-01-31"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A data inicial não pode ser posterior à data final"
+                ));
+    }
+
+    @Test
+    void deveBuscarEmprestimosPorUsuarioPorLivroOuPatrimonio() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = criarUsuario("usuario-pagina-" + sufixo, sufixo);
+        Emprestimo encontrado = criarEmprestimo(
+                usuario,
+                sufixo,
+                "EXCLUSIVO"
+        );
+        criarEmprestimo(usuario, sufixo, "COMUM");
+
+        mockMvc.perform(get(
+                        "/emprestimos/usuario/{usuarioId}/pagina",
+                        usuario.getId()
+                )
+                        .param("q", "exclusivo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(encontrado.getId()))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        mockMvc.perform(get(
+                        "/emprestimos/usuario/{usuarioId}/pagina",
+                        usuario.getId()
+                )
+                        .param("q", "HIST-EXCLUSIVO"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(encontrado.getId()))
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
     void deveCalcularMultaTotalSemCarregarRelacionamentosDosEmprestimos() throws Exception {
         String sufixo = Long.toString(
                 ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
@@ -226,6 +354,69 @@ class EmprestimoControllerTest {
                 .andExpect(jsonPath("$.content.length()").value(1))
                 .andExpect(jsonPath("$.content[0].id").value(maisRecente.getId()))
                 .andExpect(jsonPath("$.last").value(true));
+    }
+
+    @Test
+    void deveFiltrarAtrasadosPorPeriodoDaDevolucaoPrevista() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = criarUsuario("atrasados-periodo-" + sufixo, sufixo);
+        criarEmprestimoAtrasado(usuario, sufixo, "ANTES", 30);
+        Emprestimo meio = criarEmprestimoAtrasado(usuario, sufixo, "MEIO", 20);
+        criarEmprestimoAtrasado(usuario, sufixo, "DEPOIS", 10);
+
+        String inicio = meio.getDataPrevistaDevolucao().toString();
+        String fim = meio.getDataPrevistaDevolucao().toString();
+
+        mockMvc.perform(get("/emprestimos/atrasados/pagina")
+                        .param("dataPrevistaInicio", inicio)
+                        .param("dataPrevistaFim", fim))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(meio.getId()))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        mockMvc.perform(get("/emprestimos/atrasados/pagina")
+                        .param("dataPrevistaInicio", "2026-02-10")
+                        .param("dataPrevistaFim", "2026-01-31"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A data inicial não pode ser posterior à data final"
+                ));
+    }
+
+    @Test
+    void deveBuscarEmprestimosAtrasadosPorUsuarioLivroOuPatrimonio() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = criarUsuario("atrasado-busca-" + sufixo, sufixo);
+        Emprestimo encontrado = criarEmprestimoAtrasado(
+                usuario,
+                sufixo,
+                "EXCLUSIVO",
+                30
+        );
+        criarEmprestimoAtrasado(usuario, sufixo, "COMUM", 20);
+
+        mockMvc.perform(get("/emprestimos/atrasados/pagina")
+                        .param("q", "exclusivo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(encontrado.getId()))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        mockMvc.perform(get("/emprestimos/atrasados/pagina")
+                        .param("q", "atrasado-busca"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+
+        mockMvc.perform(get(
+                        "/emprestimos/usuario/{usuarioId}/atrasados/pagina",
+                        usuario.getId()
+                ).param("q", "PAGINA-ATRASO-EXCLUSIVO"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(encontrado.getId()))
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test
@@ -314,6 +505,40 @@ class EmprestimoControllerTest {
     }
 
     @Test
+    void deveBuscarHistoricoPorUsuarioLivroOuPatrimonioComFiltros() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = criarUsuario("busca-historico-" + sufixo, sufixo);
+        Emprestimo encontrado = criarEmprestimo(
+                usuario,
+                sufixo,
+                "EXCLUSIVO"
+        );
+        Emprestimo outro = criarEmprestimo(usuario, sufixo, "COMUM");
+
+        mockMvc.perform(get("/emprestimos/historico")
+                        .param("q", "exclusivo")
+                        .param("usuarioId", usuario.getId().toString())
+                        .param("situacao", SituacaoEmprestimo.ATIVO.name()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(encontrado.getId()))
+                .andExpect(jsonPath("$.content[0].exemplar.codigoPatrimonio")
+                        .value("HIST-EXCLUSIVO-" + sufixo));
+
+        mockMvc.perform(get("/emprestimos/historico")
+                        .param("q", "busca-historico"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+
+        mockMvc.perform(get("/emprestimos/historico")
+                        .param("q", "livro exclusivo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(encontrado.getId()));
+    }
+
+    @Test
     void devePaginarSomenteEmprestimosAtivosDoMaisRecenteParaOMaisAntigo() throws Exception {
         String sufixo = Long.toString(
                 ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
@@ -348,6 +573,77 @@ class EmprestimoControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(primeiro.getId()))
                 .andExpect(jsonPath("$.last").value(true));
+    }
+
+    @Test
+    void deveBuscarEmprestimosAtivosPorUsuarioLivroOuPatrimonio() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = criarUsuario("ativo-busca-" + sufixo, sufixo);
+        Emprestimo encontrado = criarEmprestimo(
+                usuario,
+                sufixo,
+                "EXCLUSIVO"
+        );
+        criarEmprestimo(usuario, sufixo, "COMUM");
+
+        mockMvc.perform(get("/emprestimos/ativos/pagina")
+                        .param("q", "exclusivo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(encontrado.getId()))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        mockMvc.perform(get("/emprestimos/ativos/pagina")
+                        .param("q", "ativo-busca"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+
+        mockMvc.perform(get("/emprestimos/ativos/pagina")
+                        .param("q", "HIST-EXCLUSIVO"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(encontrado.getId()))
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void deveFiltrarEmprestimosAtivosPorPeriodoDaDataDeEmprestimo() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = criarUsuario("ativos-periodo-" + sufixo, sufixo);
+        Emprestimo dentro = criarEmprestimo(usuario, sufixo, "PERIODO");
+        dentro.iniciar(
+                dentro.getExemplar(),
+                usuario,
+                LocalDate.of(2026, 1, 20)
+        );
+        emprestimoRepository.save(dentro);
+
+        Emprestimo fora = criarEmprestimo(usuario, sufixo, "FORA");
+        fora.iniciar(
+                fora.getExemplar(),
+                usuario,
+                LocalDate.of(2026, 2, 10)
+        );
+        emprestimoRepository.save(fora);
+
+        mockMvc.perform(get("/emprestimos/ativos/pagina")
+                        .param("dataInicio", "2026-01-15")
+                        .param("dataFim", "2026-01-31"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.id == " + dentro.getId() + ")]")
+                        .exists())
+                .andExpect(jsonPath("$.content[?(@.id == " + fora.getId() + ")]")
+                        .doesNotExist());
+
+        mockMvc.perform(get("/emprestimos/ativos/pagina")
+                        .param("dataInicio", "2026-02-10")
+                        .param("dataFim", "2026-01-31"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A data inicial não pode ser posterior à data final"
+                ));
     }
 
     @Test

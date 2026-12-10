@@ -50,6 +50,19 @@ public class LivrosService {
         return livrosRepository.findByAtivo(ativo, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<LivrosModel> buscarPaginado(
+            boolean ativo,
+            String termo,
+            Pageable pageable
+    ) {
+        return livrosRepository.buscarPorAtivoENome(
+                ativo,
+                termo,
+                pageable
+        );
+    }
+
 
     @Transactional
     public LivrosModel cadastrar(LivrosModel livro) {

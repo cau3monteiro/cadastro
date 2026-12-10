@@ -274,4 +274,30 @@ class UsuarioControllerTest {
 
         verifyNoInteractions(usuarioService);
     }
+
+    @Test
+    void deveBuscarUsuariosPorNomeOuEmailComPaginacao() throws Exception {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setNome("Ana Silva");
+        usuario.setEmail("ana@example.com");
+
+        Pageable pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        when(usuarioService.buscarPaginado(true, "ana", pageable))
+                .thenReturn(new PageImpl<>(List.of(usuario), pageable, 1));
+
+        mockMvc.perform(get("/usuarios/pagina")
+                        .param("ativo", "true")
+                        .param("q", "  ana  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].nome").value("Ana Silva"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        verify(usuarioService).buscarPaginado(true, "ana", pageable);
+    }
 }

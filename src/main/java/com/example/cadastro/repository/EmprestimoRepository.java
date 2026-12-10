@@ -62,13 +62,80 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
     @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
     Page<Emprestimo> findByUsuarioId(Long usuarioId, Pageable pageable);
 
+    @Query("""
+            select e
+            from Emprestimo e
+            where e.usuario.id = :usuarioId
+              and (:dataInicio is null or e.dataEmprestimo >= :dataInicio)
+              and (:dataFim is null or e.dataEmprestimo <= :dataFim)
+              and (
+                  :termo is null
+                  or lower(e.exemplar.livro.nome) like lower(concat('%', :termo, '%'))
+                  or lower(e.exemplar.codigoPatrimonio) like lower(concat('%', :termo, '%'))
+              )
+            """)
+    @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
+    Page<Emprestimo> buscarPorUsuario(
+            @Param("usuarioId") Long usuarioId,
+            @Param("termo") String termo,
+            @Param("dataInicio") LocalDate dataInicio,
+            @Param("dataFim") LocalDate dataFim,
+            Pageable pageable
+    );
+
     @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
     Page<Emprestimo> findBySituacao(SituacaoEmprestimo situacao, Pageable pageable);
+
+    @Query("""
+            select e
+            from Emprestimo e
+            where e.situacao = :situacao
+              and (:dataInicio is null or e.dataEmprestimo >= :dataInicio)
+              and (:dataFim is null or e.dataEmprestimo <= :dataFim)
+              and (
+                  :termo is null
+                  or lower(e.usuario.nome) like lower(concat('%', :termo, '%'))
+                  or lower(e.exemplar.livro.nome) like lower(concat('%', :termo, '%'))
+                  or lower(e.exemplar.codigoPatrimonio) like lower(concat('%', :termo, '%'))
+              )
+            """)
+    @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
+    Page<Emprestimo> buscarAtivos(
+            @Param("situacao") SituacaoEmprestimo situacao,
+            @Param("termo") String termo,
+            @Param("dataInicio") LocalDate dataInicio,
+            @Param("dataFim") LocalDate dataFim,
+            Pageable pageable
+    );
 
     @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
     Page<Emprestimo> findByUsuarioIdAndSituacao(
             Long usuarioId,
             SituacaoEmprestimo situacao,
+            Pageable pageable
+    );
+
+    @Query("""
+            select e
+            from Emprestimo e
+            where (:usuarioId is null or e.usuario.id = :usuarioId)
+              and (:situacao is null or e.situacao = :situacao)
+              and (:dataInicio is null or e.dataEmprestimo >= :dataInicio)
+              and (:dataFim is null or e.dataEmprestimo <= :dataFim)
+              and (
+                  :termo is null
+                  or lower(e.usuario.nome) like lower(concat('%', :termo, '%'))
+                  or lower(e.exemplar.livro.nome) like lower(concat('%', :termo, '%'))
+                  or lower(e.exemplar.codigoPatrimonio) like lower(concat('%', :termo, '%'))
+              )
+            """)
+    @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
+    Page<Emprestimo> buscarHistorico(
+            @Param("usuarioId") Long usuarioId,
+            @Param("situacao") SituacaoEmprestimo situacao,
+            @Param("termo") String termo,
+            @Param("dataInicio") LocalDate dataInicio,
+            @Param("dataFim") LocalDate dataFim,
             Pageable pageable
     );
 
@@ -137,6 +204,56 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
             Long usuarioId,
             SituacaoEmprestimo situacao,
             LocalDate dataReferencia,
+            Pageable pageable
+    );
+
+    @Query("""
+            select e
+            from Emprestimo e
+            where e.situacao = :situacao
+              and e.dataPrevistaDevolucao < :dataReferencia
+              and (:dataPrevistaInicio is null or e.dataPrevistaDevolucao >= :dataPrevistaInicio)
+              and (:dataPrevistaFim is null or e.dataPrevistaDevolucao <= :dataPrevistaFim)
+              and (
+                  :termo is null
+                  or lower(e.usuario.nome) like lower(concat('%', :termo, '%'))
+                  or lower(e.exemplar.livro.nome) like lower(concat('%', :termo, '%'))
+                  or lower(e.exemplar.codigoPatrimonio) like lower(concat('%', :termo, '%'))
+              )
+            """)
+    @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
+    Page<Emprestimo> buscarAtrasados(
+            @Param("situacao") SituacaoEmprestimo situacao,
+            @Param("dataReferencia") LocalDate dataReferencia,
+            @Param("termo") String termo,
+            @Param("dataPrevistaInicio") LocalDate dataPrevistaInicio,
+            @Param("dataPrevistaFim") LocalDate dataPrevistaFim,
+            Pageable pageable
+    );
+
+    @Query("""
+            select e
+            from Emprestimo e
+            where e.usuario.id = :usuarioId
+              and e.situacao = :situacao
+              and e.dataPrevistaDevolucao < :dataReferencia
+              and (:dataPrevistaInicio is null or e.dataPrevistaDevolucao >= :dataPrevistaInicio)
+              and (:dataPrevistaFim is null or e.dataPrevistaDevolucao <= :dataPrevistaFim)
+              and (
+                  :termo is null
+                  or lower(e.usuario.nome) like lower(concat('%', :termo, '%'))
+                  or lower(e.exemplar.livro.nome) like lower(concat('%', :termo, '%'))
+                  or lower(e.exemplar.codigoPatrimonio) like lower(concat('%', :termo, '%'))
+              )
+            """)
+    @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
+    Page<Emprestimo> buscarAtrasadosPorUsuario(
+            @Param("usuarioId") Long usuarioId,
+            @Param("situacao") SituacaoEmprestimo situacao,
+            @Param("dataReferencia") LocalDate dataReferencia,
+            @Param("termo") String termo,
+            @Param("dataPrevistaInicio") LocalDate dataPrevistaInicio,
+            @Param("dataPrevistaFim") LocalDate dataPrevistaFim,
             Pageable pageable
     );
 

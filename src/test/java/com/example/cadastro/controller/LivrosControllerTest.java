@@ -119,6 +119,30 @@ class LivrosControllerTest {
     }
 
     @Test
+    void deveBuscarLivrosPorNomeComPaginacao() throws Exception {
+        LivrosModel livro = new LivrosModel();
+        livro.setId(5L);
+        livro.setNome("O Hobbit");
+        PageRequest pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        when(livrosService.buscarPaginado(true, "hobbit", pageable))
+                .thenReturn(new PageImpl<>(List.of(livro), pageable, 1));
+
+        mockMvc.perform(get("/livros/pagina")
+                        .param("ativo", "true")
+                        .param("q", "  hobbit  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(5))
+                .andExpect(jsonPath("$.content[0].nome").value("O Hobbit"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        verify(livrosService).buscarPaginado(true, "hobbit", pageable);
+    }
+
+    @Test
     void deveRetornar204AoExcluirLivroSemHistorico() throws Exception {
         doNothing().when(livrosService).excluir(10L);
 

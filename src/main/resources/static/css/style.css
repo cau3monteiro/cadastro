@@ -480,6 +480,17 @@ main li button {
     gap: 8px;
 }
 
+.filtros-historico form {
+    display: grid;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+}
+
+.filtros-historico form label {
+    grid-column: 1 / -1;
+}
+
 @media (prefers-reduced-motion: reduce) {
     button,
     main li {
@@ -914,6 +925,30 @@ main li.estado-vazio {
     text-align: center;
 }
 
+main li.estado-paginacao {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+main li.estado-paginacao:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+main li.busca-exemplares {
+    display: block;
+    padding: 12px;
+    border: 1px solid #e4ece8;
+    background: #f7faf8;
+}
+
+main li.busca-exemplares:hover {
+    transform: none;
+    box-shadow: none;
+}
+
 main li.estado-vazio:hover {
     transform: none;
     box-shadow: none;
@@ -924,7 +959,9 @@ main li.estado-vazio:hover {
 #paginacao-atrasados,
 #paginacao-pagamentos,
 .paginacao-usuarios,
-.paginacao-livros {
+.paginacao-livros,
+.paginacao-exemplares,
+#paginacao-exemplares-disponiveis {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -942,7 +979,9 @@ main li.estado-vazio:hover {
 #paginacao-atrasados[hidden],
 #paginacao-pagamentos[hidden],
 .paginacao-usuarios[hidden],
-.paginacao-livros[hidden] {
+.paginacao-livros[hidden],
+.paginacao-exemplares[hidden],
+#paginacao-exemplares-disponiveis[hidden] {
     display: none;
 }
 

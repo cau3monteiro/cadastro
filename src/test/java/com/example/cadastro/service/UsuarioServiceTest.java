@@ -41,6 +41,21 @@ class UsuarioServiceTest {
     }
 
     @Test
+    void deveDelegarBuscaPaginadaAoRepositorio() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id"));
+        Page<Usuario> pagina = new PageImpl<>(List.of(), pageable, 0);
+        when(usuarioRepository.buscarPorAtivoENomeOuEmail(true, "ana", pageable))
+                .thenReturn(pagina);
+
+        Page<Usuario> resultado =
+                usuarioService.buscarPaginado(true, "ana", pageable);
+
+        assertSame(pagina, resultado);
+        verify(usuarioRepository)
+                .buscarPorAtivoENomeOuEmail(true, "ana", pageable);
+    }
+
+    @Test
     void deveFalharAoAtualizarQuandoCpfPertencerAOutroUsuario() {
         Long id = 1L;
         String cpfDeOutroUsuario = "98765432100";
