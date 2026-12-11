@@ -41,6 +41,42 @@ public class PagamentoMultaService {
     }
 
     @Transactional(readOnly = true)
+    public Page<PagamentoMultaResumo> listarResumoPagamentosPorEmprestimo(
+            Long emprestimoId,
+            Pageable pageable
+    ) {
+        if (!emprestimoRepository.existsById(emprestimoId)) {
+            throw new EntityNotFoundException("Empréstimo não encontrado");
+        }
+
+        return pagamentoMultaRepository.buscarResumoPorEmprestimo(
+                emprestimoId,
+                null,
+                null,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PagamentoMultaResumo> listarResumoPagamentosPorEmprestimo(
+            Long emprestimoId,
+            LocalDate dataInicio,
+            LocalDate dataFim,
+            Pageable pageable
+    ) {
+        if (!emprestimoRepository.existsById(emprestimoId)) {
+            throw new EntityNotFoundException("Empréstimo não encontrado");
+        }
+
+        return pagamentoMultaRepository.buscarResumoPorEmprestimo(
+                emprestimoId,
+                dataInicio,
+                dataFim,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
     public BigDecimal saldoDaMulta(Long emprestimoId) {
         Emprestimo emprestimo = emprestimoRepository.findById(emprestimoId)
                 .orElseThrow(() -> new EntityNotFoundException("Empréstimo não encontrado"));

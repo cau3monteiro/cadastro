@@ -173,6 +173,53 @@ class EmprestimoControllerTest {
     }
 
     @Test
+    void devePaginarListaComFiltrosDoHistorico() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = criarUsuario("pagina-geral-" + sufixo, sufixo);
+        Emprestimo emprestimo = criarEmprestimo(
+                usuario,
+                sufixo,
+                "PAGINA-GERAL"
+        );
+
+        mockMvc.perform(get("/emprestimos/pagina")
+                        .param("page", "0")
+                        .param("size", "20")
+                        .param("usuarioId", usuario.getId().toString())
+                        .param("situacao", SituacaoEmprestimo.ATIVO.name())
+                        .param("q", "pagina-geral"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(emprestimo.getId()))
+                .andExpect(jsonPath("$.content[0].usuario.nome")
+                        .value("pagina-geral-" + sufixo))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
+    }
+
+    @Test
+    void deveValidarParametrosDaListaPaginada() throws Exception {
+        mockMvc.perform(get("/emprestimos/pagina")
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A página deve ser não negativa e o tamanho deve estar entre 1 e 100"
+                ));
+
+        mockMvc.perform(get("/emprestimos/pagina")
+                        .param("dataInicio", "2026-02-10")
+                        .param("dataFim", "2026-01-31"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A data inicial não pode ser posterior à data final"
+                ));
+    }
+
+    @Test
     void deveRetornar404NaConsultaPaginadaQuandoUsuarioNaoExiste() throws Exception {
         mockMvc.perform(get("/emprestimos/usuario/{usuarioId}/pagina", 999_999_999L))
                 .andExpect(status().isNotFound())

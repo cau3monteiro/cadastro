@@ -113,6 +113,10 @@ class PagamentoMultaControllerIntegrationTest {
                         .param("size", "20"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].livroNome")
+                        .value("Livro BUSCA " + sufixo))
+                .andExpect(jsonPath("$.content[0].codigoPatrimonio")
+                        .value("RESUMO-BUSCA-" + sufixo))
                 .andExpect(jsonPath("$.totalElements").value(1));
 
         mockMvc.perform(get(
@@ -161,6 +165,86 @@ class PagamentoMultaControllerIntegrationTest {
                         "$.saldosPorEmprestimo[?(@.emprestimoId == " +
                                 segundo.getId() + ")].codigoPatrimonio"
                 ).value("RESUMO-B-" + sufixo));
+    }
+
+    @Test
+    void devePaginarPagamentosDeUmEmprestimoEmOrdemCronologica() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = new Usuario();
+        usuario.setNome("Pagamento emprestimo " + sufixo);
+        usuario.setEmail("pagamento-emprestimo-" + sufixo + "@example.com");
+        usuario.setCpf(sufixo);
+        usuario = usuarioRepository.save(usuario);
+
+        Emprestimo emprestimo = criarEmprestimo(
+                usuario,
+                sufixo,
+                "PAGINA-POR-EMPRESTIMO",
+                30
+        );
+        registrarPagamento(emprestimo, "1.00", LocalDate.now().minusDays(3));
+        registrarPagamento(emprestimo, "2.00", LocalDate.now().minusDays(2));
+        registrarPagamento(emprestimo, "3.00", LocalDate.now().minusDays(1));
+
+        mockMvc.perform(get(
+                        "/emprestimos/{emprestimoId}/pagamentos/pagina",
+                        emprestimo.getId()
+                )
+                        .param("page", "0")
+                        .param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].valor").value(1.00))
+                .andExpect(jsonPath("$.content[1].valor").value(2.00))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(false));
+
+        mockMvc.perform(get(
+                        "/emprestimos/{emprestimoId}/pagamentos/pagina",
+                        emprestimo.getId()
+                )
+                        .param("page", "1")
+                        .param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].valor").value(3.00))
+                .andExpect(jsonPath("$.last").value(true));
+    }
+
+    @Test
+    void deveFiltrarPeriodoDosPagamentosPorEmprestimo() throws Exception {
+        String sufixo = Long.toString(
+                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
+        );
+        Usuario usuario = new Usuario();
+        usuario.setNome("Periodo emprestimo " + sufixo);
+        usuario.setEmail("periodo-emprestimo-" + sufixo + "@example.com");
+        usuario.setCpf(sufixo);
+        usuario = usuarioRepository.save(usuario);
+
+        Emprestimo emprestimo = criarEmprestimo(
+                usuario,
+                sufixo,
+                "PERIODO-EMPRESTIMO",
+                30
+        );
+        registrarPagamento(emprestimo, "1.00", LocalDate.of(2026, 1, 10));
+        registrarPagamento(emprestimo, "2.00", LocalDate.of(2026, 1, 20));
+        registrarPagamento(emprestimo, "3.00", LocalDate.of(2026, 2, 10));
+
+        mockMvc.perform(get(
+                        "/emprestimos/{emprestimoId}/pagamentos/pagina",
+                        emprestimo.getId()
+                )
+                        .param("dataInicio", "2026-01-20")
+                        .param("dataFim", "2026-02-10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.totalElements").value(2));
     }
 
     @Test

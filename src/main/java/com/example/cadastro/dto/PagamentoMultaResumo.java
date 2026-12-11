@@ -7,6 +7,8 @@ public record PagamentoMultaResumo(
         Long id,
         BigDecimal valor,
         LocalDate dataPagamento,
-        Long emprestimoId
+        Long emprestimoId,
+        String livroNome,
+        String codigoPatrimonio
 ) {
 }

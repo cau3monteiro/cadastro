@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="940" viewBox="0 0 1440 940" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Referência visual das melhorias paginadas da aplicação</title>
+  <desc id="descricao">Visão geral da navegação paginada em usuários, livros, exemplares, empréstimos e pagamentos.</desc>
+  <rect width="1440" height="940" fill="#f3f6f4"/>
+  <rect width="1440" height="118" fill="#176b57"/>
+  <circle cx="1320" cy="-20" r="170" fill="#fff" opacity=".05"/>
+  <text x="72" y="48" fill="#bfe0d2" font-family="Arial" font-size="14" font-weight="700">CADASTRO E EMPRÉSTIMO DE LIVROS</text>
+  <text x="72" y="86" fill="#fff" font-family="Arial" font-size="30" font-weight="700">Fluxo atual de consultas paginadas</text>
+
+  <g font-family="Arial">
+    <rect x="72" y="158" width="1296" height="70" rx="14" fill="#fff" stroke="#dce7e2"/>
+    <text x="104" y="200" fill="#176b57" font-size="16" font-weight="700">Painel administrativo</text>
+    <text x="340" y="200" fill="#60716b" font-size="15">Usuários</text>
+    <rect x="440" y="174" width="188" height="38" rx="8" fill="#e7f3ed"/>
+    <text x="486" y="198" fill="#176b57" font-size="15" font-weight="700">Livros e exemplares</text>
+    <text x="674" y="200" fill="#60716b" font-size="15">Empréstimos</text>
+    <text x="850" y="200" fill="#60716b" font-size="15">Multas e pagamentos</text>
+
+    <text x="72" y="278" fill="#20302b" font-size="20" font-weight="700">Usuários e acervo</text>
+    <rect x="72" y="300" width="608" height="220" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <text x="104" y="340" fill="#20302b" font-size="17" font-weight="700">Catálogos paginados</text>
+    <text x="104" y="376" fill="#60716b" font-size="14">Busca por nome, e-mail ou título do livro.</text>
+    <rect x="104" y="398" width="160" height="44" rx="8" fill="#f7faf8" stroke="#dce7e2"/>
+    <text x="126" y="426" fill="#60716b" font-size="13">Buscar registro</text>
+    <rect x="104" y="458" width="544" height="42" rx="8" fill="#eef6f1" stroke="#cfe1d7"/>
+    <text x="126" y="485" fill="#315b48" font-size="14" font-weight="700">Página 2 de 5 · 20 registros por página</text>
+
+    <rect x="760" y="300" width="608" height="220" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <text x="792" y="340" fill="#20302b" font-size="17" font-weight="700">Exemplares por livro</text>
+    <text x="792" y="376" fill="#60716b" font-size="14">Busca por código patrimonial e estado ativo/inativo.</text>
+    <rect x="792" y="398" width="544" height="62" rx="8" fill="#fbfcfb" stroke="#e1e9e4"/>
+    <text x="812" y="424" fill="#20302b" font-size="14" font-weight="700">Exemplar 31 — patrimônio EX-031</text>
+    <rect x="1180" y="410" width="138" height="34" rx="8" fill="#e6f4ec"/>
+    <text x="1210" y="432" fill="#176b57" font-size="12" font-weight="700">Disponível</text>
+    <rect x="792" y="474" width="544" height="28" rx="8" fill="#f7faf8"/>
+    <text x="950" y="493" fill="#60716b" font-size="13" font-weight="700">Anterior · Página 1 de 3 · Próxima</text>
+
+    <text x="72" y="568" fill="#20302b" font-size="20" font-weight="700">Empréstimos</text>
+    <rect x="72" y="590" width="812" height="220" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <text x="104" y="630" fill="#20302b" font-size="17" font-weight="700">Ativos, atrasados e histórico</text>
+    <text x="104" y="664" fill="#60716b" font-size="14">Busca por usuário, livro ou patrimônio.</text>
+    <rect x="104" y="684" width="748" height="46" rx="8" fill="#f7faf8" stroke="#dce7e2"/>
+    <text x="126" y="713" fill="#60716b" font-size="13">Período do empréstimo · período da devolução prevista · situação · usuário</text>
+    <rect x="104" y="746" width="748" height="42" rx="8" fill="#eef6f1" stroke="#cfe1d7"/>
+    <text x="126" y="773" fill="#315b48" font-size="14" font-weight="700">Página 3 de 8 · resultados filtrados no banco</text>
+
+    <text x="920" y="568" fill="#20302b" font-size="20" font-weight="700">Pagamentos</text>
+    <rect x="920" y="590" width="448" height="220" rx="18" fill="#fff" stroke="#dce7e2"/>
+    <text x="952" y="630" fill="#20302b" font-size="17" font-weight="700">Histórico de multa</text>
+    <text x="952" y="664" fill="#60716b" font-size="14">Busca por livro/patrimônio e período pago.</text>
+    <rect x="952" y="684" width="384" height="46" rx="8" fill="#f7faf8" stroke="#dce7e2"/>
+    <text x="974" y="713" fill="#60716b" font-size="13">R$ 5,00 · 03/11/2026 · empréstimo 41</text>
+    <rect x="952" y="746" width="384" height="42" rx="8" fill="#eef6f1" stroke="#cfe1d7"/>
+    <text x="1020" y="773" fill="#315b48" font-size="14" font-weight="700">Página 1 de 4 · 20 por página</text>
+
+    <rect x="72" y="838" width="1296" height="60" rx="12" fill="#e6f3ec" stroke="#cfe1d7"/>
+    <text x="96" y="874" fill="#315b48" font-size="15" font-weight="700">Fluxo comum:</text>
+    <text x="220" y="874" fill="#60716b" font-size="15">filtrar → validar período → consultar página → navegar anterior/próxima → recarregar após alterações.</text>
+  </g>
+</svg>

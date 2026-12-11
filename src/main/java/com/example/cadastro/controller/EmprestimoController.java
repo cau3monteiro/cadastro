@@ -32,6 +32,42 @@ public class EmprestimoController {
                 .toList();
     }
 
+    @GetMapping("/pagina")
+    public PaginaEmprestimosResposta listarPaginado(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) Long usuarioId,
+            @RequestParam(required = false) SituacaoEmprestimo situacao,
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dataInicio,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dataFim
+    ) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "A página deve ser não negativa e o tamanho deve estar entre 1 e 100"
+            );
+        }
+        if (dataInicio != null && dataFim != null &&
+            dataInicio.isAfter(dataFim)) {
+            throw new IllegalArgumentException(
+                    "A data inicial não pode ser posterior à data final"
+            );
+        }
+
+        return PaginaEmprestimosResposta.de(emprestimoService.buscarHistorico(
+                usuarioId,
+                situacao,
+                q,
+                dataInicio,
+                dataFim,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))
+        ));
+    }
+
     @GetMapping("/historico")
     public PaginaEmprestimosResposta buscarHistorico(
             @RequestParam(defaultValue = "0") int page,

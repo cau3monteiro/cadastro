@@ -1,6 +1,7 @@
 package com.example.cadastro.controller;
 
 import com.example.cadastro.entities.Usuario;
+import com.example.cadastro.dto.PagamentoMultaResumo;
 import com.example.cadastro.service.PagamentoMultaService;
 import com.example.cadastro.service.UsuarioService;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import jakarta.persistence.EntityNotFoundException;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -299,5 +304,77 @@ class UsuarioControllerTest {
                 .andExpect(jsonPath("$.totalElements").value(1));
 
         verify(usuarioService).buscarPaginado(true, "ana", pageable);
+    }
+
+    @Test
+    void devePaginarPagamentosDoUsuario() throws Exception {
+        Pageable pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "dataPagamento")
+                        .and(Sort.by(Sort.Direction.ASC, "id"))
+        );
+        PagamentoMultaResumo pagamento = new PagamentoMultaResumo(
+                10L,
+                new BigDecimal("5.00"),
+                LocalDate.of(2026, 11, 3),
+                4L,
+                "O Hobbit",
+                "EX-004"
+        );
+        when(pagamentoMultaService.listarResumoPagamentosPorUsuario(
+                1L,
+                pageable
+        ))
+                .thenReturn(new PageImpl<>(List.of(pagamento), pageable, 1));
+
+        mockMvc.perform(get("/usuarios/1/pagamentos/pagina"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(10))
+                .andExpect(jsonPath("$.content[0].emprestimoId").value(4))
+                .andExpect(jsonPath("$.content[0].livroNome").value("O Hobbit"))
+                .andExpect(jsonPath("$.content[0].codigoPatrimonio").value("EX-004"))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
+
+        verify(pagamentoMultaService)
+                .listarResumoPagamentosPorUsuario(1L, pageable);
+    }
+
+    @Test
+    void deveRejeitarPaginacaoInvalidaDosPagamentosDoUsuario() throws Exception {
+        mockMvc.perform(get("/usuarios/1/pagamentos/pagina")
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A página deve ser não negativa e o tamanho deve estar entre 1 e 100"
+                ));
+
+        verifyNoInteractions(pagamentoMultaService);
+    }
+
+    @Test
+    void deveRetornar404QuandoUsuarioDosPagamentosNaoExiste() throws Exception {
+        Pageable pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "dataPagamento")
+                        .and(Sort.by(Sort.Direction.ASC, "id"))
+        );
+        when(pagamentoMultaService.listarResumoPagamentosPorUsuario(
+                999L,
+                pageable
+        ))
+                .thenThrow(new EntityNotFoundException("Usuário não encontrado."));
+
+        mockMvc.perform(get("/usuarios/999/pagamentos/pagina"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.erro").value("Usuário não encontrado."));
+
+        verify(pagamentoMultaService)
+                .listarResumoPagamentosPorUsuario(999L, pageable);
     }
 }

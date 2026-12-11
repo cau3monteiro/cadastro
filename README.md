@@ -12,14 +12,14 @@ API REST simples para cadastrar usuários e livros e controlar empréstimos, dev
 Na pasta do projeto, configure as credenciais administrativas e execute:
 
 ```bash
-APP_USERNAME=admin APP_PASSWORD='substitua-por-uma-senha-forte' ./mvnw spring-boot:run
+APP_USERNAME=admin APP_PASSWORD='admin123' ./mvnw spring-boot:run
 ```
 
 No PowerShell, configure as credenciais e inicie com:
 
 ```powershell
 $env:APP_USERNAME = "admin"
-$env:APP_PASSWORD = "substitua-por-uma-senha-forte"
+$env:APP_PASSWORD = "admin123"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -97,6 +97,7 @@ Todos os endpoints usam JSON, exceto os parâmetros indicados na URL.
 | `GET` | `/usuarios/{usuarioId}/multas/saldo-pendente` | Consulta o saldo de multas pendentes do usuário |
 | `GET` | `/usuarios/{usuarioId}/multas/resumo` | Consulta o saldo total e os saldos pendentes por empréstimo |
 | `GET` | `/usuarios/{usuarioId}/pagamentos` | Lista pagamentos de multa do usuário |
+| `GET` | `/usuarios/{usuarioId}/pagamentos/pagina?page=0&size=20` | Lista pagamentos de multa do usuário de forma paginada por data e ID; tamanho máximo: 100 |
 
 O CPF é recebido no cadastro e na atualização, mas não é incluído nas respostas
 JSON. Ao editar pela interface, informe o CPF novamente.
@@ -153,6 +154,7 @@ Exemplo de cadastro:
 | Método | Caminho | Ação |
 |---|---|---|
 | `GET` | `/emprestimos` | Lista todos os empréstimos |
+| `GET` | `/emprestimos/pagina?page=0&size=20&usuarioId=1&situacao=ATIVO&q=termo&dataInicio=2026-01-01&dataFim=2026-01-31` | Lista todos os empréstimos de forma paginada; aceita os mesmos filtros do histórico e tamanho máximo de 100 |
 | `GET` | `/emprestimos/historico?page=0&size=20&q=termo&usuarioId=1&situacao=ATIVO&dataInicio=2026-01-01&dataFim=2026-01-31` | Lista o histórico paginado, ordenado do mais recente para o mais antigo; aceita busca opcional por usuário, livro ou patrimônio e filtros `usuarioId`, `situacao`, `dataInicio` e `dataFim` (tamanho máximo: 100) |
 | `GET` | `/emprestimos/ativos` | Lista empréstimos ativos |
 | `GET` | `/emprestimos/ativos/pagina?page=0&size=20&q=termo&dataInicio=2026-01-01&dataFim=2026-01-31` | Lista empréstimos ativos paginados, do mais recente para o mais antigo; aceita busca por usuário, livro ou patrimônio e período inclusivo da data do empréstimo (tamanho máximo: 100) |
@@ -180,9 +182,13 @@ Os pagamentos são associados a um empréstimo. A data deve ser enviada no forma
 | Método | Caminho | Ação |
 |---|---|---|
 | `GET` | `/emprestimos/{emprestimoId}/pagamentos` | Lista pagamentos do empréstimo, ordenados por data |
+| `GET` | `/emprestimos/{emprestimoId}/pagamentos/pagina?page=0&size=20&dataInicio=2026-01-01&dataFim=2026-01-31` | Lista pagamentos do empréstimo de forma paginada por data e ID; aceita período inclusivo pelas datas; tamanho máximo: 100 |
 | `GET` | `/emprestimos/{emprestimoId}/pagamentos/saldo` | Consulta o saldo da multa do empréstimo |
 | `POST` | `/emprestimos/{emprestimoId}/pagamentos?valorPago={valor}&dataDePagamento={data}` | Registra um pagamento de multa |
 | `GET` | `/usuarios/{usuarioId}/pagamentos/historico?page=0&size=20&q=O%20Hobbit&dataInicio=2026-01-01&dataFim=2026-01-31` | Lista pagamentos do usuário paginados por data e ID; aceita busca por título ou patrimônio e período inclusivo pelas datas (tamanho máximo: 100) |
+
+Os resumos paginados de pagamentos incluem `livroNome` e `codigoPatrimonio`
+para identificar o empréstimo associado sem uma consulta adicional.
 
 Exemplo de pagamento de R$ 5,00:
 

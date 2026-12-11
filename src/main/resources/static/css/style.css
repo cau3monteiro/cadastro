@@ -949,6 +949,14 @@ main li.busca-exemplares:hover {
     box-shadow: none;
 }
 
+.paginacao-pagamentos-emprestimo form {
+    display: grid;
+    width: 100%;
+    grid-template-columns: auto minmax(120px, 180px) auto minmax(120px, 180px) auto auto;
+    align-items: center;
+    gap: 8px;
+}
+
 main li.estado-vazio:hover {
     transform: none;
     box-shadow: none;
@@ -961,6 +969,7 @@ main li.estado-vazio:hover {
 .paginacao-usuarios,
 .paginacao-livros,
 .paginacao-exemplares,
+.paginacao-pagamentos-emprestimo,
 #paginacao-exemplares-disponiveis {
     display: flex;
     flex-wrap: wrap;
@@ -981,6 +990,7 @@ main li.estado-vazio:hover {
 .paginacao-usuarios[hidden],
 .paginacao-livros[hidden],
 .paginacao-exemplares[hidden],
+.paginacao-pagamentos-emprestimo[hidden],
 #paginacao-exemplares-disponiveis[hidden] {
     display: none;
 }

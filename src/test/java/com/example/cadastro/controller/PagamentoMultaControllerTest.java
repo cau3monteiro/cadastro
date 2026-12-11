@@ -1,11 +1,15 @@
 package com.example.cadastro.controller;
 
 import com.example.cadastro.entities.PagamentoMulta;
+import com.example.cadastro.dto.PagamentoMultaResumo;
 import com.example.cadastro.service.PagamentoMultaService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -52,6 +56,76 @@ class PagamentoMultaControllerTest {
 
         verify(pagamentoMultaService)
                 .listarPagamentosPorEmprestimo(1L);
+    }
+
+    @Test
+    void devePaginarPagamentosDoEmprestimo() throws Exception {
+        PageRequest pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "dataPagamento")
+                        .and(Sort.by(Sort.Direction.ASC, "id"))
+        );
+        PagamentoMultaResumo pagamento = new PagamentoMultaResumo(
+                10L,
+                new BigDecimal("5.00"),
+                LocalDate.of(2026, 11, 3),
+                1L,
+                "O Hobbit",
+                "EX-001"
+        );
+        when(pagamentoMultaService.listarResumoPagamentosPorEmprestimo(
+                1L,
+                null,
+                null,
+                pageable
+        ))
+                .thenReturn(new PageImpl<>(List.of(pagamento), pageable, 1));
+
+        mockMvc.perform(get("/emprestimos/1/pagamentos/pagina"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(10))
+                .andExpect(jsonPath("$.content[0].emprestimoId").value(1))
+                .andExpect(jsonPath("$.content[0].livroNome").value("O Hobbit"))
+                .andExpect(jsonPath("$.content[0].codigoPatrimonio").value("EX-001"))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
+
+        verify(pagamentoMultaService)
+                .listarResumoPagamentosPorEmprestimo(
+                        1L,
+                        null,
+                        null,
+                        pageable
+                );
+    }
+
+    @Test
+    void deveRejeitarPaginacaoInvalidaDosPagamentosDoEmprestimo() throws Exception {
+        mockMvc.perform(get("/emprestimos/1/pagamentos/pagina")
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A página deve ser não negativa e o tamanho deve estar entre 1 e 100"
+                ));
+
+        verifyNoInteractions(pagamentoMultaService);
+    }
+
+    @Test
+    void deveRejeitarPeriodoInvalidoDosPagamentosDoEmprestimo() throws Exception {
+        mockMvc.perform(get("/emprestimos/1/pagamentos/pagina")
+                        .param("dataInicio", "2026-02-10")
+                        .param("dataFim", "2026-01-31"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value(
+                        "A data inicial não pode ser posterior à data final"
+                ));
+
+        verifyNoInteractions(pagamentoMultaService);
     }
 
     @Test

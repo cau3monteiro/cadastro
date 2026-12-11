@@ -127,6 +127,31 @@ public class UsuarioController {
         return pagamentoMultaService.listarPagamentosPorUsuario(usuarioId);
     }
 
+    @GetMapping("/{usuarioId}/pagamentos/pagina")
+    public PaginaPagamentosResposta listarPagamentosPorUsuarioPaginados(
+            @PathVariable Long usuarioId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "A página deve ser não negativa e o tamanho deve estar entre 1 e 100"
+            );
+        }
+
+        return PaginaPagamentosResposta.de(
+                pagamentoMultaService.listarResumoPagamentosPorUsuario(
+                        usuarioId,
+                        PageRequest.of(
+                                page,
+                                size,
+                                Sort.by(Sort.Direction.ASC, "dataPagamento")
+                                        .and(Sort.by(Sort.Direction.ASC, "id"))
+                        )
+                )
+        );
+    }
+
     @GetMapping("/{usuarioId}/pagamentos/historico")
     public PaginaPagamentosResposta listarHistoricoPagamentosPorUsuario(
             @PathVariable Long usuarioId,

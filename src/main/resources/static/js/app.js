@@ -217,6 +217,9 @@ const TAMANHO_PAGINA_PAGAMENTOS = 20;
 let paginaPagamentos = 0;
 let totalPaginasPagamentos = 0;
 let termoBuscaPagamentos = "";
+const paginasPagamentosPorEmprestimo = new Map();
+const historicosPagamentosAbertos = new Set();
+const periodosPagamentosPorEmprestimo = new Map();
 const mensagemMultas = document.querySelector("#mensagem-multas");
 const listaEmprestimosAtrasados = document.querySelector("#lista-emprestimos-atrasados");
 const paginacaoAtrasados = document.querySelector("#paginacao-atrasados");
@@ -2364,13 +2367,262 @@ async function carregarMultasDoUsuario() {
                     campoData.value
                 );
             });
-            item.append(formulario);
+
+            const botaoHistoricoPagamento = document.createElement("button");
+            botaoHistoricoPagamento.type = "button";
+            botaoHistoricoPagamento.textContent =
+                "Ver pagamentos deste empréstimo";
+
+            const listaHistoricoPagamento =
+                document.createElement("ul");
+            const paginacaoHistoricoPagamento =
+                document.createElement("div");
+            paginacaoHistoricoPagamento.classList.add(
+                "paginacao-pagamentos-emprestimo"
+            );
+            paginacaoHistoricoPagamento.hidden = true;
+
+            botaoHistoricoPagamento.addEventListener("click", () => {
+                if (listaHistoricoPagamento.hidden) {
+                    listaHistoricoPagamento.hidden = false;
+                    paginacaoHistoricoPagamento.hidden = false;
+                    botaoHistoricoPagamento.textContent =
+                        "Ocultar pagamentos deste empréstimo";
+                    historicosPagamentosAbertos.add(multa.emprestimoId);
+                    carregarPagamentosPorEmprestimo(
+                        multa.emprestimoId,
+                        listaHistoricoPagamento,
+                        paginacaoHistoricoPagamento
+                    );
+                } else {
+                    listaHistoricoPagamento.hidden = true;
+                    paginacaoHistoricoPagamento.hidden = true;
+                    botaoHistoricoPagamento.textContent =
+                        "Ver pagamentos deste empréstimo";
+                    historicosPagamentosAbertos.delete(multa.emprestimoId);
+                }
+            });
+
+            listaHistoricoPagamento.hidden = true;
+            item.append(
+                formulario,
+                botaoHistoricoPagamento,
+                listaHistoricoPagamento,
+                paginacaoHistoricoPagamento
+            );
             listaMultas.append(item);
+
+            if (historicosPagamentosAbertos.has(multa.emprestimoId)) {
+                listaHistoricoPagamento.hidden = false;
+                paginacaoHistoricoPagamento.hidden = false;
+                botaoHistoricoPagamento.textContent =
+                    "Ocultar pagamentos deste empréstimo";
+                carregarPagamentosPorEmprestimo(
+                    multa.emprestimoId,
+                    listaHistoricoPagamento,
+                    paginacaoHistoricoPagamento
+                );
+            }
         });
 
         return true;
     } catch (erro) {
         mostrarMensagemMultas(`Falha ao consultar multas: ${erro.message}`);
+        return false;
+    }
+}
+
+async function carregarPagamentosPorEmprestimo(
+    emprestimoId,
+    lista,
+    paginacao
+) {
+    lista.replaceChildren();
+    paginacao.replaceChildren();
+    const numeroPagina =
+        paginasPagamentosPorEmprestimo.get(emprestimoId) ?? 0;
+    const periodo =
+        periodosPagamentosPorEmprestimo.get(emprestimoId) ?? {
+            dataInicio: "",
+            dataFim: ""
+        };
+
+    try {
+        const parametros = new URLSearchParams({
+            page: String(numeroPagina),
+            size: "5"
+        });
+        if (periodo.dataInicio) {
+            parametros.set("dataInicio", periodo.dataInicio);
+        }
+        if (periodo.dataFim) {
+            parametros.set("dataFim", periodo.dataFim);
+        }
+        const resposta = await fetch(
+            `/emprestimos/${emprestimoId}/pagamentos/pagina?${parametros}`
+        );
+        if (!resposta.ok) {
+            throw new Error(await mensagemDeErroDaResposta(resposta));
+        }
+
+        const pagina = await resposta.json();
+        if (pagina.totalPages > 0 && numeroPagina >= pagina.totalPages) {
+            paginasPagamentosPorEmprestimo.set(
+                emprestimoId,
+                pagina.totalPages - 1
+            );
+            return carregarPagamentosPorEmprestimo(
+                emprestimoId,
+                lista,
+                paginacao
+            );
+        }
+
+        paginasPagamentosPorEmprestimo.set(
+            emprestimoId,
+            pagina.totalPages === 0 ? 0 : pagina.number
+        );
+
+        const formularioPeriodo = document.createElement("form");
+        formularioPeriodo.classList.add("periodo-pagamentos-emprestimo");
+
+        const rotuloInicio = document.createElement("label");
+        rotuloInicio.textContent = "Pago de";
+        const campoInicio = document.createElement("input");
+        campoInicio.type = "date";
+        campoInicio.value = periodo.dataInicio;
+
+        const rotuloFim = document.createElement("label");
+        rotuloFim.textContent = "Pago até";
+        const campoFim = document.createElement("input");
+        campoFim.type = "date";
+        campoFim.value = periodo.dataFim;
+
+        const aplicar = document.createElement("button");
+        aplicar.type = "submit";
+        aplicar.textContent = "Aplicar período";
+
+        const limpar = document.createElement("button");
+        limpar.type = "button";
+        limpar.textContent = "Limpar período";
+
+        formularioPeriodo.append(
+            rotuloInicio,
+            campoInicio,
+            rotuloFim,
+            campoFim,
+            aplicar,
+            limpar
+        );
+        paginacao.append(formularioPeriodo);
+
+        formularioPeriodo.addEventListener("submit", (evento) => {
+            evento.preventDefault();
+            if (campoInicio.value && campoFim.value &&
+                campoInicio.value > campoFim.value) {
+                mostrarMensagemMultas(
+                    "A data inicial não pode ser posterior à data final."
+                );
+                return;
+            }
+            periodosPagamentosPorEmprestimo.set(emprestimoId, {
+                dataInicio: campoInicio.value,
+                dataFim: campoFim.value
+            });
+            paginasPagamentosPorEmprestimo.set(emprestimoId, 0);
+            carregarPagamentosPorEmprestimo(
+                emprestimoId,
+                lista,
+                paginacao
+            );
+        });
+
+        limpar.addEventListener("click", () => {
+            campoInicio.value = "";
+            campoFim.value = "";
+            periodosPagamentosPorEmprestimo.set(emprestimoId, {
+                dataInicio: "",
+                dataFim: ""
+            });
+            paginasPagamentosPorEmprestimo.set(emprestimoId, 0);
+            carregarPagamentosPorEmprestimo(
+                emprestimoId,
+                lista,
+                paginacao
+            );
+        });
+
+        if (pagina.content.length === 0) {
+            adicionarMensagemListaVazia(
+                lista,
+                "Nenhum pagamento registrado neste empréstimo."
+            );
+            paginacao.hidden = false;
+            return true;
+        }
+
+        pagina.content.forEach((pagamento) => {
+            const item = document.createElement("li");
+            item.textContent =
+                `${pagamento.dataPagamento} — ` +
+                `${formatarMoeda(pagamento.valor)} — ` +
+                `${pagamento.livroNome}; patrimônio ` +
+                `${pagamento.codigoPatrimonio}`;
+            lista.append(item);
+        });
+
+        paginacao.hidden = false;
+
+        const anterior = document.createElement("button");
+        anterior.type = "button";
+        anterior.textContent = "Anterior";
+        anterior.disabled = pagina.first;
+        anterior.addEventListener("click", () => {
+            const atual =
+                paginasPagamentosPorEmprestimo.get(emprestimoId) ?? 0;
+            if (atual > 0) {
+                paginasPagamentosPorEmprestimo.set(
+                    emprestimoId,
+                    atual - 1
+                );
+                carregarPagamentosPorEmprestimo(
+                    emprestimoId,
+                    lista,
+                    paginacao
+                );
+            }
+        });
+
+        const indicador = document.createElement("span");
+        indicador.textContent =
+            `Página ${pagina.number + 1} de ${pagina.totalPages}`;
+
+        const proxima = document.createElement("button");
+        proxima.type = "button";
+        proxima.textContent = "Próxima";
+        proxima.disabled = pagina.last;
+        proxima.addEventListener("click", () => {
+            const atual =
+                paginasPagamentosPorEmprestimo.get(emprestimoId) ?? 0;
+            if (atual + 1 < pagina.totalPages) {
+                paginasPagamentosPorEmprestimo.set(
+                    emprestimoId,
+                    atual + 1
+                );
+                carregarPagamentosPorEmprestimo(
+                    emprestimoId,
+                    lista,
+                    paginacao
+                );
+            }
+        });
+
+        paginacao.append(anterior, indicador, proxima);
+        return true;
+    } catch (erro) {
+        mostrarMensagemMultas(
+            `Falha ao carregar pagamentos do empréstimo: ${erro.message}`
+        );
         return false;
     }
 }
@@ -2418,7 +2670,8 @@ async function carregarPaginaPagamentos(numeroPagina) {
         const item = document.createElement("li");
         item.textContent =
             `${pagamento.dataPagamento} — ${formatarMoeda(pagamento.valor)} ` +
-            `(empréstimo ${pagamento.emprestimoId})`;
+            `(empréstimo ${pagamento.emprestimoId} — ` +
+            `${pagamento.livroNome}; patrimônio ${pagamento.codigoPatrimonio})`;
         listaPagamentos.append(item);
     });
     return true;
