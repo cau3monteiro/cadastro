@@ -28,6 +28,24 @@ public interface ExemplarRepository extends JpaRepository<Exemplar, Long> {
             """)
     List<Exemplar> findAtivosPorLivro(@Param("livroId") Long livroId);
 
+    @Query("""
+            select exemplar
+            from Exemplar exemplar
+            where exemplar.livro.id = :livroId
+              and exemplar.livro.ativo = true
+              and exemplar.ativo = true
+              and (
+                  :termo is null
+                  or lower(exemplar.codigoPatrimonio)
+                      like lower(concat('%', :termo, '%'))
+              )
+            """)
+    Page<Exemplar> buscarAtivosPorLivroPaginado(
+            @Param("livroId") Long livroId,
+            @Param("termo") String termo,
+            Pageable pageable
+    );
+
     @Modifying
     @Query("delete from Exemplar e where e.livro.id = :livroId")
     void excluirPorLivroId(@Param("livroId") Long livroId);
@@ -48,6 +66,38 @@ public interface ExemplarRepository extends JpaRepository<Exemplar, Long> {
     List<Exemplar> findDisponiveisPorLivro(
             @Param("livroId") Long livroId,
             @Param("situacao") SituacaoEmprestimo situacao
+    );
+
+    @Query("""
+            select new com.example.cadastro.dto.ExemplarResumo(
+                exemplar.id,
+                livro.id,
+                livro.nome,
+                exemplar.codigoPatrimonio,
+                true
+            )
+            from Exemplar exemplar
+            join exemplar.livro livro
+            where exemplar.livro.id = :livroId
+              and exemplar.livro.ativo = true
+              and exemplar.ativo = true
+              and not exists (
+                  select emprestimo.id
+                  from Emprestimo emprestimo
+                  where emprestimo.exemplar = exemplar
+                    and emprestimo.situacao = :situacao
+              )
+              and (
+                  :termo is null
+                  or lower(livro.nome) like lower(concat('%', :termo, '%'))
+                  or lower(exemplar.codigoPatrimonio) like lower(concat('%', :termo, '%'))
+              )
+            """)
+    Page<ExemplarResumo> buscarDisponiveisPorLivroPaginado(
+            @Param("livroId") Long livroId,
+            @Param("situacao") SituacaoEmprestimo situacao,
+            @Param("termo") String termo,
+            Pageable pageable
     );
 
     @Query("""
@@ -96,6 +146,36 @@ public interface ExemplarRepository extends JpaRepository<Exemplar, Long> {
             """)
     Page<ExemplarResumo> findTodosDisponiveisPaginado(
             @Param("situacao") SituacaoEmprestimo situacao,
+            Pageable pageable
+    );
+
+    @Query("""
+            select new com.example.cadastro.dto.ExemplarResumo(
+                exemplar.id,
+                livro.id,
+                livro.nome,
+                exemplar.codigoPatrimonio,
+                true
+            )
+            from Exemplar exemplar
+            join exemplar.livro livro
+            where exemplar.ativo = true
+              and livro.ativo = true
+              and (
+                  lower(livro.nome) like lower(concat('%', :termo, '%'))
+                  or lower(exemplar.codigoPatrimonio) like lower(concat('%', :termo, '%'))
+              )
+              and not exists (
+                  select emprestimo.id
+                  from Emprestimo emprestimo
+                  where emprestimo.exemplar = exemplar
+                    and emprestimo.situacao = :situacao
+              )
+            order by livro.nome, exemplar.codigoPatrimonio
+            """)
+    Page<ExemplarResumo> buscarTodosDisponiveisPaginado(
+            @Param("situacao") SituacaoEmprestimo situacao,
+            @Param("termo") String termo,
             Pageable pageable
     );
 

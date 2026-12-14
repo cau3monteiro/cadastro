@@ -131,9 +131,16 @@ const proximaPaginaExemplaresDisponiveis =
     document.querySelector("#proxima-pagina-exemplares-disponiveis");
 const paginaAtualExemplaresDisponiveis =
     document.querySelector("#pagina-atual-exemplares-disponiveis");
+const formBuscarExemplaresDisponiveis =
+    document.querySelector("#form-buscar-exemplares-disponiveis");
+const campoBuscaExemplaresDisponiveis =
+    document.querySelector("#busca-exemplares-disponiveis");
+const botaoLimparBuscaExemplaresDisponiveis =
+    document.querySelector("#limpar-busca-exemplares-disponiveis");
 const TAMANHO_PAGINA_EXEMPLARES_DISPONIVEIS = 20;
 let paginaExemplaresDisponiveis = 0;
 let totalPaginasExemplaresDisponiveis = 0;
+let termoBuscaExemplaresDisponiveis = "";
 const listaEmprestimos = document.querySelector("#lista-emprestimos");
 const paginacaoEmprestimosAtivos = document.querySelector("#paginacao-emprestimos-ativos");
 const paginaAnteriorEmprestimosAtivos =
@@ -1403,6 +1410,9 @@ async function carregarExemplaresDisponiveisParaEmprestimo() {
             page: String(paginaExemplaresDisponiveis),
             size: String(TAMANHO_PAGINA_EXEMPLARES_DISPONIVEIS)
         });
+        if (termoBuscaExemplaresDisponiveis) {
+            parametros.set("q", termoBuscaExemplaresDisponiveis);
+        }
         const resposta = await fetch(
             `/livros/exemplares/disponiveis/pagina?${parametros}`
         );
@@ -1457,6 +1467,21 @@ proximaPaginaExemplaresDisponiveis.addEventListener("click", async () => {
         paginaExemplaresDisponiveis++;
         await carregarExemplaresDisponiveisParaEmprestimo();
     }
+});
+
+formBuscarExemplaresDisponiveis.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    termoBuscaExemplaresDisponiveis =
+        campoBuscaExemplaresDisponiveis.value.trim();
+    paginaExemplaresDisponiveis = 0;
+    carregarExemplaresDisponiveisParaEmprestimo();
+});
+
+botaoLimparBuscaExemplaresDisponiveis.addEventListener("click", () => {
+    campoBuscaExemplaresDisponiveis.value = "";
+    termoBuscaExemplaresDisponiveis = "";
+    paginaExemplaresDisponiveis = 0;
+    carregarExemplaresDisponiveisParaEmprestimo();
 });
 
 async function carregarEmprestimos(numeroPagina = 0, carregarOpcoes = true) {

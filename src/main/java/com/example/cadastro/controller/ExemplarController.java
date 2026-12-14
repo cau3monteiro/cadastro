@@ -2,6 +2,7 @@ package com.example.cadastro.controller;
 
 import com.example.cadastro.dto.ExemplarResumo;
 import com.example.cadastro.dto.PaginaExemplaresResposta;
+import com.example.cadastro.dto.PaginaExemplaresEntidadeResposta;
 import com.example.cadastro.entities.Exemplar;
 import com.example.cadastro.service.ExemplarService;
 import org.springframework.data.domain.PageRequest;
@@ -33,6 +34,27 @@ public class ExemplarController {
         return exemplarService.listarAtivosPorLivro(livroId);
     }
 
+    @GetMapping("/{livroId}/exemplares/ativos/pagina")
+    public PaginaExemplaresEntidadeResposta listarExemplaresAtivosPaginados(
+            @PathVariable Long livroId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q
+    ) {
+        validarPaginacao(page, size);
+        return PaginaExemplaresEntidadeResposta.de(
+                exemplarService.listarAtivosPorLivroPaginado(
+                        livroId,
+                        q,
+                        PageRequest.of(
+                                page,
+                                size,
+                                Sort.by(Sort.Direction.ASC, "id")
+                        )
+                )
+        );
+    }
+
     @GetMapping("/{livroId}/exemplares/inativos")
     public List<Exemplar> listarExemplaresInativos(@PathVariable Long livroId) {
         return exemplarService.listarInativosPorLivro(livroId);
@@ -43,6 +65,27 @@ public class ExemplarController {
         return exemplarService.listarDisponiveisPorLivro(livroId);
     }
 
+    @GetMapping("/{livroId}/exemplares/disponiveis/pagina")
+    public PaginaExemplaresResposta listarExemplaresDisponiveisPaginados(
+            @PathVariable Long livroId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q
+    ) {
+        validarPaginacao(page, size);
+        return PaginaExemplaresResposta.de(
+                exemplarService.listarDisponiveisPorLivroPaginado(
+                        livroId,
+                        q,
+                        PageRequest.of(
+                                page,
+                                size,
+                                Sort.by(Sort.Direction.ASC, "id")
+                        )
+                )
+        );
+    }
+
     @GetMapping("/exemplares/disponiveis")
     public List<ExemplarResumo> listarTodosExemplaresDisponiveis() {
         return exemplarService.listarTodosDisponiveis();
@@ -51,13 +94,21 @@ public class ExemplarController {
     @GetMapping("/exemplares/disponiveis/pagina")
     public PaginaExemplaresResposta listarTodosExemplaresDisponiveisPaginado(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q
     ) {
         validarPaginacao(page, size);
+        PageRequest pageable = PageRequest.of(page, size, Sort.unsorted());
+        String termo = q.trim();
+
+        if (termo.isEmpty()) {
+            return PaginaExemplaresResposta.de(
+                    exemplarService.listarTodosDisponiveisPaginado(pageable)
+            );
+        }
+
         return PaginaExemplaresResposta.de(
-                exemplarService.listarTodosDisponiveisPaginado(
-                        PageRequest.of(page, size, Sort.unsorted())
-                )
+                exemplarService.buscarTodosDisponiveisPaginado(termo, pageable)
         );
     }
 

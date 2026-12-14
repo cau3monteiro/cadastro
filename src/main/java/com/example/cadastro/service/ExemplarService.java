@@ -68,6 +68,25 @@ public class ExemplarService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Exemplar> listarAtivosPorLivroPaginado(
+            Long livroId,
+            String termo,
+            Pageable pageable
+    ) {
+        if (!livrosRepository.existsById(livroId)) {
+            throw new EntityNotFoundException("Livro não encontrado");
+        }
+
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return exemplarRepository.buscarAtivosPorLivroPaginado(
+                livroId,
+                termoNormalizado,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
     public List<Exemplar> listarInativosPorLivro(Long livroId) {
         if (!livrosRepository.existsById(livroId)) {
             throw new EntityNotFoundException("Livro não encontrado");
@@ -89,6 +108,26 @@ public class ExemplarService {
     }
 
     @Transactional(readOnly = true)
+    public Page<ExemplarResumo> listarDisponiveisPorLivroPaginado(
+            Long livroId,
+            String termo,
+            Pageable pageable
+    ) {
+        if (!livrosRepository.existsById(livroId)) {
+            throw new EntityNotFoundException("Livro não encontrado");
+        }
+
+        String termoNormalizado =
+                termo == null || termo.isBlank() ? null : termo.trim();
+        return exemplarRepository.buscarDisponiveisPorLivroPaginado(
+                livroId,
+                SituacaoEmprestimo.ATIVO,
+                termoNormalizado,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
     public List<ExemplarResumo> listarTodosDisponiveis() {
         return exemplarRepository.findTodosDisponiveis(SituacaoEmprestimo.ATIVO);
     }
@@ -97,6 +136,18 @@ public class ExemplarService {
     public Page<ExemplarResumo> listarTodosDisponiveisPaginado(Pageable pageable) {
         return exemplarRepository.findTodosDisponiveisPaginado(
                 SituacaoEmprestimo.ATIVO,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ExemplarResumo> buscarTodosDisponiveisPaginado(
+            String termo,
+            Pageable pageable
+    ) {
+        return exemplarRepository.buscarTodosDisponiveisPaginado(
+                SituacaoEmprestimo.ATIVO,
+                termo,
                 pageable
         );
     }

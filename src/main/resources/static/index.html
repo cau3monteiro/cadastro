@@ -206,6 +206,19 @@
 
                 <label for="exemplar-emprestimo">Exemplar disponível</label>
                 <select id="exemplar-emprestimo" name="exemplarId" required></select>
+                <form id="form-buscar-exemplares-disponiveis">
+                    <label for="busca-exemplares-disponiveis">
+                        Buscar exemplar disponível
+                    </label>
+                    <input id="busca-exemplares-disponiveis"
+                           type="search"
+                           placeholder="Livro ou patrimônio"
+                           autocomplete="off">
+                    <button type="submit">Buscar</button>
+                    <button id="limpar-busca-exemplares-disponiveis" type="button">
+                        Limpar
+                    </button>
+                </form>
                 <div id="paginacao-exemplares-disponiveis"
                      role="group"
                      aria-label="Paginação dos exemplares disponíveis"

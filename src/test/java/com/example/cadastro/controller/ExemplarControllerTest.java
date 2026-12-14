@@ -225,6 +225,61 @@ class ExemplarControllerTest {
     }
 
     @Test
+    void devePaginarExemplaresAtivosPorCodigoPatrimonial() throws Exception {
+        LivrosModel livro = new LivrosModel();
+        livro.setId(10L);
+        livro.setNome("O Hobbit");
+
+        Exemplar exemplar = new Exemplar();
+        exemplar.setId(20L);
+        exemplar.setLivro(livro);
+        exemplar.setCodigoPatrimonio("EX-001");
+        exemplar.setAtivo(true);
+
+        PageRequest pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        when(exemplarService.listarAtivosPorLivroPaginado(
+                10L,
+                "ex",
+                pageable
+        ))
+                .thenReturn(new PageImpl<>(List.of(exemplar), pageable, 1));
+
+        mockMvc.perform(get("/livros/10/exemplares/ativos/pagina")
+                        .param("q", "ex"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(20))
+                .andExpect(jsonPath("$.content[0].codigoPatrimonio").value("EX-001"))
+                .andExpect(jsonPath("$.content[0].livro.id").value(10))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
+
+        verify(exemplarService).listarAtivosPorLivroPaginado(
+                10L,
+                "ex",
+                pageable
+        );
+    }
+
+    @Test
+    void deveValidarPaginacaoDosExemplaresAtivos() throws Exception {
+        mockMvc.perform(get("/livros/10/exemplares/ativos/pagina")
+                        .param("page", "-1"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/livros/10/exemplares/ativos/pagina")
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(exemplarService);
+    }
+
+    @Test
     void deveBuscarExemplaresInativosPorCodigoPatrimonial() throws Exception {
         PageRequest pageable = PageRequest.of(
                 0,
@@ -297,5 +352,81 @@ class ExemplarControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(exemplarService);
+    }
+
+    @Test
+    void devePaginarExemplaresDisponiveisPorLivroComBusca() throws Exception {
+        PageRequest pageable = PageRequest.of(
+                0,
+                20,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        ExemplarResumo resumo = new ExemplarResumo(
+                20L,
+                10L,
+                "O Hobbit",
+                "EX-001",
+                true
+        );
+        when(exemplarService.listarDisponiveisPorLivroPaginado(
+                10L,
+                "ex",
+                pageable
+        ))
+                .thenReturn(new PageImpl<>(List.of(resumo), pageable, 1));
+
+        mockMvc.perform(get("/livros/10/exemplares/disponiveis/pagina")
+                        .param("q", "ex"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(20))
+                .andExpect(jsonPath("$.content[0].livroId").value(10))
+                .andExpect(jsonPath("$.content[0].codigoPatrimonio").value("EX-001"))
+                .andExpect(jsonPath("$.content[0].disponivel").value(true))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
+
+        verify(exemplarService).listarDisponiveisPorLivroPaginado(
+                10L,
+                "ex",
+                pageable
+        );
+    }
+
+    @Test
+    void deveValidarPaginacaoDosExemplaresDisponiveisPorLivro() throws Exception {
+        mockMvc.perform(get("/livros/10/exemplares/disponiveis/pagina")
+                        .param("page", "-1"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/livros/10/exemplares/disponiveis/pagina")
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(exemplarService);
+    }
+
+    @Test
+    void deveBuscarExemplaresDisponiveisPorLivroOuPatrimonio() throws Exception {
+        PageRequest pageable = PageRequest.of(0, 20);
+        ExemplarResumo resumo = new ExemplarResumo(
+                20L,
+                10L,
+                "O Hobbit",
+                "EX-001",
+                true
+        );
+        when(exemplarService.buscarTodosDisponiveisPaginado("hobbit", pageable))
+                .thenReturn(new PageImpl<>(List.of(resumo), pageable, 1));
+
+        mockMvc.perform(get("/livros/exemplares/disponiveis/pagina")
+                        .param("q", "  hobbit  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].livroNome").value("O Hobbit"))
+                .andExpect(jsonPath("$.content[0].codigoPatrimonio").value("EX-001"))
+                .andExpect(jsonPath("$.content[0].disponivel").value(true))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        verify(exemplarService)
+                .buscarTodosDisponiveisPaginado("hobbit", pageable);
     }
 }

@@ -139,12 +139,14 @@ Exemplo de cadastro:
 |---|---|---|
 | `POST` | `/livros/{livroId}/exemplares?codigoPatrimonio={codigo}` | Cadastra um exemplar para o livro |
 | `GET` | `/livros/{livroId}/exemplares/ativos` | Lista exemplares ativos |
+| `GET` | `/livros/{livroId}/exemplares/ativos/pagina?page=0&size=20&q=EX-` | Lista exemplares ativos do livro de forma paginada; `q` busca opcional por código patrimonial |
 | `GET` | `/livros/{livroId}/exemplares/inativos` | Lista exemplares desativados |
 | `GET` | `/livros/{livroId}/exemplares/resumo/pagina?page=0&size=20&q=EX-` | Lista exemplares ativos paginados com disponibilidade; `q` faz busca opcional por código patrimonial |
 | `GET` | `/livros/{livroId}/exemplares/inativos/pagina?page=0&size=20&q=EX-` | Lista exemplares inativos paginados; `q` faz busca opcional por código patrimonial |
 | `GET` | `/livros/{livroId}/exemplares/disponiveis` | Lista exemplares disponíveis para empréstimo |
+| `GET` | `/livros/{livroId}/exemplares/disponiveis/pagina?page=0&size=20&q=EX-` | Lista exemplares disponíveis do livro de forma paginada; aceita busca opcional por título ou patrimônio |
 | `GET` | `/livros/exemplares/disponiveis` | Lista em lote os exemplares disponíveis de todos os livros ativos |
-| `GET` | `/livros/exemplares/disponiveis/pagina?page=0&size=20` | Lista em lote os exemplares disponíveis de forma paginada; tamanho máximo: 100 |
+| `GET` | `/livros/exemplares/disponiveis/pagina?page=0&size=20&q=Hobbit` | Lista em lote os exemplares disponíveis de forma paginada; `q` busca por título do livro ou código patrimonial; tamanho máximo: 100 |
 | `GET` | `/livros/{livroId}/exemplares/resumo` | Lista exemplares ativos com indicador de disponibilidade |
 | `PATCH` | `/livros/{livroId}/exemplares/{exemplarId}/desativacao` | Desativa um exemplar que não esteja emprestado |
 | `PATCH` | `/livros/{livroId}/exemplares/{exemplarId}/ativacao` | Reativa um exemplar |
