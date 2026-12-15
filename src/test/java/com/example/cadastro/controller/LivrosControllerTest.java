@@ -1,5 +1,6 @@
 package com.example.cadastro.controller;
 
+import com.example.cadastro.CadastroApplication;
 import com.example.cadastro.entities.LivrosModel;
 import com.example.cadastro.service.LivrosService;
 import jakarta.persistence.EntityNotFoundException;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(LivrosController.class)
+@ContextConfiguration(classes = CadastroApplication.class)
 @AutoConfigureMockMvc(addFilters = false)
 class LivrosControllerTest {
 

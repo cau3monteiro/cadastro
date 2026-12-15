@@ -1,5 +1,6 @@
 package com.example.cadastro.service;
 
+import com.example.cadastro.CadastroApplication;
 import com.example.cadastro.entities.Emprestimo;
 import com.example.cadastro.entities.Exemplar;
 import com.example.cadastro.entities.LivrosModel;
@@ -26,7 +27,7 @@ import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringBootTest
+@SpringBootTest(classes = CadastroApplication.class)
 @Testcontainers(disabledWithoutDocker = true)
 class PagamentoMultaConcorrenciaTest {
 

@@ -1,5 +1,6 @@
 package com.example.cadastro.repository;
 
+import com.example.cadastro.CadastroApplication;
 import com.example.cadastro.entities.Usuario;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@SpringBootTest
+@SpringBootTest(classes = CadastroApplication.class)
 class UsuarioRepositoryTest {
 
     @Autowired

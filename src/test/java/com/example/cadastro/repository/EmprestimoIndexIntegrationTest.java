@@ -1,5 +1,6 @@
 package com.example.cadastro.repository;
 
+import com.example.cadastro.CadastroApplication;
 import com.example.cadastro.entities.Emprestimo;
 import com.example.cadastro.entities.Exemplar;
 import com.example.cadastro.entities.LivrosModel;
@@ -17,7 +18,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringBootTest
+@SpringBootTest(classes = CadastroApplication.class)
 @Transactional
 class EmprestimoIndexIntegrationTest {
 

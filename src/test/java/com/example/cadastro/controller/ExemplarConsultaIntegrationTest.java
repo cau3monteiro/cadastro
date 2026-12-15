@@ -1,5 +1,6 @@
 package com.example.cadastro.controller;
 
+import com.example.cadastro.CadastroApplication;
 import com.example.cadastro.entities.Emprestimo;
 import com.example.cadastro.entities.Exemplar;
 import com.example.cadastro.entities.LivrosModel;
@@ -22,7 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(classes = CadastroApplication.class)
 @AutoConfigureMockMvc(addFilters = false)
 @Transactional
 class ExemplarConsultaIntegrationTest {

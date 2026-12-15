@@ -1,5 +1,6 @@
 package com.example.cadastro.controller;
 
+import com.example.cadastro.CadastroApplication;
 import com.example.cadastro.entities.PagamentoMulta;
 import com.example.cadastro.dto.PagamentoMultaResumo;
 import com.example.cadastro.service.PagamentoMultaService;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -25,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 @WebMvcTest(PagamentoMultaController.class)
+@ContextConfiguration(classes = CadastroApplication.class)
 @AutoConfigureMockMvc(addFilters = false)
 class PagamentoMultaControllerTest {
 

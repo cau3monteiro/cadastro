@@ -1,5 +1,6 @@
 package com.example.cadastro.repository;
 
+import com.example.cadastro.CadastroApplication;
 import com.example.cadastro.entities.LivrosModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +15,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringBootTest
+@SpringBootTest(classes = CadastroApplication.class)
 class LivrosRepositoryTest {
 
     @Autowired
